@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1%-Trainer — Vorbereitung auf das 1%-Quiz</title>
+<style>
+  :root{
+    --bg:#0d0b1e; --bg2:#171232; --card:#1e1840; --card2:#282053;
+    --gold:#f5c542; --purple:#8b5cf6; --green:#2ecc71; --red:#e74c3c;
+    --text:#f2eefb; --muted:#a89fc9; --border:#3b2f78;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #241b4f 0%, var(--bg) 60%);
+    color:var(--text); font-family:'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    min-height:100vh; display:flex; flex-direction:column; align-items:center;
+  }
+  header{width:100%; max-width:860px; padding:22px 16px 8px; text-align:center;}
+  h1{font-size:clamp(1.5rem,4vw,2.2rem); letter-spacing:1px;}
+  h1 .pct{color:var(--gold);}
+  .sub{color:var(--muted); font-size:.95rem; margin-top:4px;}
+  nav{display:flex; gap:8px; justify-content:center; margin:16px 0 4px; flex-wrap:wrap;}
+  nav button{
+    background:var(--card); color:var(--text); border:1px solid var(--border);
+    padding:10px 22px; border-radius:999px; font-size:1rem; cursor:pointer; transition:.15s;
+  }
+  nav button:hover{border-color:var(--purple);}
+  nav button.active{background:var(--purple); border-color:var(--purple); font-weight:600;}
+  main{width:100%; max-width:860px; padding:10px 16px 60px;}
+  .card{
+    background:linear-gradient(180deg, var(--card2), var(--card));
+    border:1px solid var(--border); border-radius:18px; padding:22px; margin-top:14px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  .badges{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px;}
+  .badge{font-size:.8rem; padding:4px 12px; border-radius:999px; background:var(--bg2);
+    border:1px solid var(--border); color:var(--muted);}
+  .badge.gold{color:#111; background:var(--gold); border-color:var(--gold); font-weight:700;}
+  .dots{letter-spacing:3px; font-size:.85rem; color:var(--gold);}
+  .question{font-size:1.25rem; line-height:1.55; margin:8px 0 6px;}
+  .question svg.img{max-width:100%; height:auto; background:#0d0b1e; border-radius:12px;
+    border:1px solid var(--border); margin:10px auto; display:block;}
+  .percent-note{color:var(--muted); font-size:.85rem; margin-top:4px;}
+  .options{display:grid; gap:10px; margin-top:16px;}
+  .opt{
+    background:var(--bg2); border:2px solid var(--border); color:var(--text);
+    border-radius:12px; padding:14px 16px; font-size:1.05rem; text-align:left;
+    cursor:pointer; transition:.15s; display:flex; align-items:center; gap:12px;
+  }
+  .opt .letter{flex:0 0 auto; width:30px; height:30px; border-radius:8px; background:var(--purple);
+    display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff;}
+  .opt:hover:not(:disabled){border-color:var(--purple); transform:translateY(-1px);}
+  .opt.correct{border-color:var(--green); background:rgba(46,204,113,.15);}
+  .opt.wrong{border-color:var(--red); background:rgba(231,76,60,.15);}
+  .opt:disabled{cursor:default;}
+  .inputrow{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;}
+  .inputrow input{
+    flex:1 1 220px; background:var(--bg2); border:2px solid var(--border); color:var(--text);
+    border-radius:12px; padding:14px 16px; font-size:1.1rem; outline:none;
+  }
+  .inputrow input:focus{border-color:var(--purple);}
+  .btn{
+    background:var(--purple); border:none; color:#fff; font-size:1rem; font-weight:600;
+    padding:13px 26px; border-radius:12px; cursor:pointer; transition:.15s;
+  }
+  .btn:hover{filter:brightness(1.15);}
+  .btn.ghost{background:transparent; border:1px solid var(--border); color:var(--muted); font-weight:400;}
+  .btn.ghost:hover{color:var(--text); border-color:var(--purple);}
+  .btn.gold{background:var(--gold); color:#111;}
+  .btn:disabled{opacity:.45; cursor:default;}
+  .feedback{margin-top:16px; border-radius:12px; padding:14px 16px; display:none; line-height:1.5;}
+  .feedback.ok{display:block; background:rgba(46,204,113,.12); border:1px solid var(--green);}
+  .feedback.bad{display:block; background:rgba(231,76,60,.12); border:1px solid var(--red);}
+  .feedback .verdict{font-weight:700; margin-bottom:4px;}
+  .feedback.ok .verdict{color:var(--green);}
+  .feedback.bad .verdict{color:var(--red);}
+  .actions{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;}
+  .filters{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:4px;}
+  .chip{
+    background:var(--card); border:1px solid var(--border); color:var(--muted);
+    padding:7px 14px; border-radius:999px; font-size:.85rem; cursor:pointer; transition:.15s;
+  }
+  .chip.active{background:var(--gold); color:#111; border-color:var(--gold); font-weight:700;}
+  .chip:hover{border-color:var(--purple); color:var(--text);}
+  .streak{font-size:.9rem; color:var(--muted); text-align:right; margin-top:10px;}
+  .streak b{color:var(--gold);}
+  .timerbar{height:8px; background:var(--bg2); border-radius:99px; overflow:hidden; margin-top:14px;}
+  .timerbar > div{height:100%; background:var(--green); border-radius:99px; transition:width 1s linear;}
+  .timerbar.low > div{background:var(--red);}
+  .timertext{font-size:.85rem; color:var(--muted); margin-top:4px;}
+  .progline{display:flex; gap:4px; margin:6px 0 2px; flex-wrap:wrap;}
+  .progline span{flex:1; min-width:22px; height:10px; border-radius:4px; background:var(--bg2); border:1px solid var(--border);}
+  .progline span.past{background:var(--green); border-color:var(--green);}
+  .progline span.cur{background:var(--gold); border-color:var(--gold);}
+  .progline span.dead{background:var(--red); border-color:var(--red);}
+  .bigpct{font-size:2.6rem; font-weight:800; color:var(--gold); text-align:center; margin:6px 0;}
+  .center{text-align:center;}
+  .result h2{font-size:1.8rem; margin-bottom:8px;}
+  .result.win h2{color:var(--gold);}
+  .result.lose h2{color:var(--red);}
+  .statgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-top:12px;}
+  .stat{background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:14px; text-align:center;}
+  .stat .num{font-size:1.6rem; font-weight:800; color:var(--gold);}
+  .stat .lbl{font-size:.8rem; color:var(--muted); margin-top:2px;}
+  .bar{height:10px; background:var(--bg2); border-radius:99px; overflow:hidden; margin-top:6px; border:1px solid var(--border);}
+  .bar > div{height:100%; background:var(--purple);}
+  .catrow{display:flex; align-items:center; gap:10px; margin-top:10px; font-size:.9rem;}
+  .catrow .cname{flex:0 0 190px; color:var(--muted);}
+  .catrow .cbar{flex:1;}
+  .catrow .cnum{flex:0 0 84px; text-align:right; color:var(--muted);}
+  .hidden{display:none;}
+  .infobox{color:var(--muted); font-size:.92rem; line-height:1.6;}
+  .infobox b{color:var(--text);}
+  footer{color:var(--muted); font-size:.8rem; padding:20px; text-align:center;}
+  @media (max-width:520px){ .question{font-size:1.1rem;} .opt{font-size:.98rem;} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Der <span class="pct">1&#8239;%</span>-Trainer</h1>
+  <div class="sub">Trainiere Logik, Zahlen, Wörter, Bilder &amp; Codes — wie in der Quizshow</div>
+  <nav>
+    <button id="nav-train" class="active" onclick="show('train')">Training</button>
+    <button id="nav-quiz" onclick="show('quiz')">Simulation (100&#8239;% &#8594; 1&#8239;%)</button>
+    <button id="nav-stats" onclick="show('stats')">Statistik</button>
+  </nav>
+</header>
+<main>
+
+  <!-- ================= TRAINING ================= -->
+  <section id="view-train">
+    <div class="card">
+      <div class="filters" id="catFilters"></div>
+      <div class="filters" id="diffFilters"></div>
+      <div class="badges" style="margin-top:14px;">
+        <span class="badge gold" id="t-cat">Kategorie</span>
+        <span class="dots" id="t-dots"></span>
+        <span class="badge" id="t-pct"></span>
+      </div>
+      <div class="question" id="t-question"></div>
+      <div id="t-answer"></div>
+      <div class="feedback" id="t-feedback"></div>
+      <div class="actions">
+        <button class="btn gold" id="t-next" onclick="trainNext()">Nächste Frage</button>
+        <button class="btn ghost" id="t-solution" onclick="trainReveal()">Lösung zeigen</button>
+        <button class="btn ghost hidden" id="t-hintbtn" onclick="trainHint()">Tipp</button>
+      </div>
+      <div class="streak" id="t-streak"></div>
+    </div>
+  </section>
+
+  <!-- ================= SIMULATION ================= -->
+  <section id="view-quiz" class="hidden">
+    <div class="card" id="q-start">
+      <h2 style="margin-bottom:8px;">Die Simulation</h2>
+      <div class="infobox">
+        <p><b>So läuft es ab:</b> 100 Menschen sitzen im Studio. Es kommen <b>12 Fragen</b> —
+        jede richtige Antwort eliminiert einen Teil der Kandidaten. Schaffst du alle
+        Fragen, gehörst du zum letzten <b>1&#8239;%</b>.</p>
+        <p style="margin-top:8px;">Jede Frage hat ein Zeitlimit (30–60 Sekunden, je schwerer die Frage).
+        Ein Fehler oder Ablauf der Zeit — und du bist raus.</p>
+        <p style="margin-top:8px;">Die Fragen werden zufällig aus allen Kategorien gewürfelt und werden
+        von leicht nach schwer. Deine beste Leistung wird in der Statistik gespeichert.</p>
+      </div>
+      <div class="actions" style="justify-content:center;">
+        <button class="btn gold" style="font-size:1.15rem; padding:15px 40px;" onclick="quizStart()">Simulation starten</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="q-run">
+      <div class="progline" id="q-prog"></div>
+      <div class="bigpct" id="q-pct"></div>
+      <div class="center" style="color:var(--muted); font-size:.85rem;" id="q-count"></div>
+      <div class="badges" style="margin-top:14px;">
+        <span class="badge gold" id="q-cat"></span>
+        <span class="dots" id="q-dots"></span>
+      </div>
+      <div class="question" id="q-question"></div>
+      <div id="q-answer"></div>
+      <div class="timerbar" id="q-timerbar"><div style="width:100%"></div></div>
+      <div class="timertext" id="q-timertext"></div>
+      <div class="feedback" id="q-feedback"></div>
+    </div>
+
+    <div class="card result hidden" id="q-result"></div>
+  </section>
+
+  <!-- ================= STATISTIK ================= -->
+  <section id="view-stats" class="hidden">
+    <div class="card">
+      <h2>Deine Statistik</h2>
+      <div class="statgrid" id="s-top"></div>
+      <h3 style="margin-top:22px; font-size:1rem;">Nach Kategorie</h3>
+      <div id="s-cats"></div>
+      <h3 style="margin-top:22px; font-size:1rem;">Nach Schwierigkeit</h3>
+      <div id="s-diffs"></div>
+      <div class="actions">
+        <button class="btn ghost" onclick="resetStats()">Statistik zurücksetzen</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+<footer>Funktioniert komplett offline — einfach diese Datei speichern und überall öffnen.<br>
+Alles läuft lokal auf deinem Gerät, es werden keine Daten gesendet.</footer>
+
+<script>
+"use strict";
+
+/* ============================================================
+   SVG-HELFER (Bilder für Bildrätsel — alles inline, offline)
+   ============================================================ */
+function pipCircles(n, cx, cy, s, r, fill){
+  const P = {
+    1:[[1,1]],
+    2:[[0,0],[2,2]],
+    3:[[0,0],[1,1],[2,2]],
+    4:[[0,0],[2,0],[0,2],[2,2]],
+    5:[[0,0],[2,0],[1,1],[0,2],[2,2]],
+    6:[[0,0],[0,1],[0,2],[2,0],[2,1],[2,2]]
+  }[n] || [];
+  return P.map(function(pt){
+    return '<circle cx="' + (cx + (pt[0]-1)*s) + '" cy="' + (cy + (pt[1]-1)*s) + '" r="' + r + '" fill="' + fill + '"/>';
+  }).join("");
+}
+function dieSVG(n, x, y){
+  return '<g transform="translate(' + x + ',' + y + ')">' +
+    '<rect width="34" height="34" rx="7" fill="#fff"/>' +
+    pipCircles(n, 17, 17, 9, 3.2, "#1e1840") + '</g>';
+}
+function diceRow(nums){
+  let g = "";
+  nums.forEach(function(n, i){ g += dieSVG(n, 8 + i*40, 3); });
+  const w = 8 + nums.length*40 + 8;
+  return '<svg class="img" viewBox="0 0 ' + w + ' 40" width="' + w + '">' + g + '</svg>';
+}
+function shapeSVG(kind, size){
+  size = size || 44;
+  let inner = "";
+  if(kind === "circle") inner = '<circle cx="30" cy="30" r="22" fill="#8b5cf6"/>';
+  if(kind === "square") inner = '<rect x="9" y="9" width="42" height="42" rx="5" fill="#f5c542"/>';
+  if(kind === "triangle") inner = '<polygon points="30,6 55,52 5,52" fill="#2ecc71"/>';
+  if(kind === "diamond") inner = '<polygon points="30,4 56,30 30,56 4,30" fill="#e74c3c"/>';
+  return '<svg viewBox="0 0 60 60" width="' + size + '" height="' + size + '">' + inner + '</svg>';
+}
+function pieSVG(frac){
+  const r = 40, cx = 50, cy = 50;
+  let wedge;
+  if(frac >= 0.999){
+    wedge = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#f5c542"/>';
+  } else {
+    const th = frac * 2 * Math.PI;
+    const x = cx + r * Math.sin(th), y = cy - r * Math.cos(th);
+    const la = frac > 0.5 ? 1 : 0;
+    wedge = '<path d="M ' + cx + ' ' + cy + ' L ' + cx + ' ' + (cy - r) +
+      ' A ' + r + ' ' + r + ' 0 ' + la + ' 1 ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' Z" fill="#f5c542"/>';
+  }
+  return '<svg viewBox="0 0 100 100" width="90" height="90">' +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#3b2f78" stroke-width="2"/>' +
+    wedge + '</svg>';
+}
+function triDotsSVG(rows){
+  let g = "";
+  const S = 16;
+  for(let r = 0; r < rows; r++){
+    for(let c = 0; c <= r; c++){
+      const x = 50 - (r * S) / 2 + c * S;
+      const y = 16 + r * S;
+      g += '<circle cx="' + x + '" cy="' + y + '" r="5" fill="#f5c542"/>';
+    }
+  }
+  return '<svg viewBox="0 0 100 ' + (40 + rows * S) + '" width="110">' + g + '</svg>';
+}
+function arrowSVG(deg){
+  return '<svg viewBox="0 0 100 100" width="72" height="72">' +
+    '<circle cx="50" cy="50" r="46" fill="none" stroke="#3b2f78" stroke-width="2"/>' +
+    '<g transform="rotate(' + deg + ' 50 50)">' +
+    '<line x1="50" y1="82" x2="50" y2="28" stroke="#f5c542" stroke-width="7" stroke-linecap="round"/>' +
+    '<polygon points="50,12 38,34 62,34" fill="#f5c542"/></g></svg>';
+}
+function dominoSVG(a, b){
+  return '<svg viewBox="0 0 60 60" width="60" height="60">' +
+    '<rect x="4" y="2" width="52" height="56" rx="6" fill="#fff"/>' +
+    '<line x1="10" y1="30" x2="50" y2="30" stroke="#1e1840" stroke-width="2"/>' +
+    pipCircles(a, 30, 16, 11, 3.6, "#1e1840") +
+    pipCircles(b, 30, 44, 11, 3.6, "#1e1840") +
+    '</svg>';
+}
+function clockSVG(h, m, label){
+  const ha = ((h % 12) + m / 60) * 30, ma = m * 6;
+  let ticks = "";
+  for(let i = 0; i < 12; i++){
+    const a = i * 30 * Math.PI / 180;
+    const x1 = (50 + 40 * Math.sin(a)).toFixed(1), y1 = (50 - 40 * Math.cos(a)).toFixed(1);
+    const x2 = (50 + 44 * Math.sin(a)).toFixed(1), y2 = (50 - 44 * Math.cos(a)).toFixed(1);
+    ticks += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 +
+      '" stroke="#a89fc9" stroke-width="' + (i % 3 === 0 ? 3 : 1) + '"/>';
+  }
+  const hx = (50 + 22 * Math.sin(ha * Math.PI/180)).toFixed(1);
+  const hy = (50 - 22 * Math.cos(ha * Math.PI/180)).toFixed(1);
+  const mx = (50 + 36 * Math.sin(ma * Math.PI/180)).toFixed(1);
+  const my = (50 - 36 * Math.cos(ma * Math.PI/180)).toFixed(1);
+  return '<svg viewBox="0 0 100 100" width="130" height="130">' +
+    '<circle cx="50" cy="50" r="47" fill="#fff"/>' + ticks +
+    '<line x1="50" y1="50" x2="' + hx + '" y2="' + hy + '" stroke="#111" stroke-width="5" stroke-linecap="round"/>' +
+    '<line x1="50" y1="50" x2="' + mx + '" y2="' + my + '" stroke="#111" stroke-width="3" stroke-linecap="round"/>' +
+    '<circle cx="50" cy="50" r="3" fill="#111"/>' +
+    (label ? '<text x="50" y="98" text-anchor="middle" font-size="9" fill="#555">' + label + '</text>' : "") +
+    '</svg>';
+}
+function triCountSVG(){
+  return '<svg class="img" viewBox="0 0 100 100" width="200">' +
+    '<polygon points="50,8 8,92 92,92" fill="none" stroke="#f2eefb" stroke-width="3"/>' +
+    '<line x1="50" y1="8" x2="36" y2="92" stroke="#f2eefb" stroke-width="3"/>' +
+    '<line x1="50" y1="8" x2="64" y2="92" stroke="#f2eefb" stroke-width="3"/>' +
+    '</svg>';
+}
+function colorRowSVG(colors){
+  let g = "";
+  colors.forEach(function(c, i){
+    const x = 6 + i * 44;
+    if(c === "?"){
+      g += '<rect x="' + x + '" y="6" width="38" height="38" rx="6" fill="#1e1840" stroke="#f5c542" stroke-width="2"/>' +
+           '<text x="' + (x+19) + '" y="32" text-anchor="middle" font-size="20" fill="#f5c542" font-weight="bold">?</text>';
+    } else {
+      g += '<rect x="' + x + '" y="6" width="38" height="38" rx="6" fill="' + c + '"/>';
+    }
+  });
+  const w = 6 + colors.length * 44;
+  return '<svg class="img" viewBox="0 0 ' + w + ' 50" width="' + w + '">' + g + '</svg>';
+}
+function gridSVG(cells){
+  let g = "";
+  const sym = {
+    circle:'<circle cx="25" cy="25" r="14" fill="#8b5cf6"/>',
+    square:'<rect x="11" y="11" width="28" height="28" rx="4" fill="#f5c542"/>',
+    triangle:'<polygon points="25,8 44,42 6,42" fill="#2ecc71"/>'
+  };
+  for(let r = 0; r < 3; r++) for(let c = 0; c < 3; c++){
+    const v = cells[r][c], x = c * 56 + 4, y = r * 56 + 4;
+    g += '<rect x="' + x + '" y="' + y + '" width="52" height="52" rx="8" fill="#171232" stroke="#3b2f78"/>';
+    if(v === "?"){
+      g += '<text x="' + (x+26) + '" y="' + (y+34) + '" text-anchor="middle" font-size="26" fill="#f5c542" font-weight="bold">?</text>';
+    } else {
+      g += '<g transform="translate(' + x + ',' + y + ')">' + sym[v] + '</g>';
+    }
+  }
+  return '<svg class="img" viewBox="0 0 172 172" width="200">' + g + '</svg>';
+}
+function cubeNetSVG(){
+  const cell = function(cx, cy, sym){
+    return '<rect x="' + cx + '" y="' + cy + '" width="50" height="50" rx="6" fill="#fff"/>' +
+      '<text x="' + (cx+25) + '" y="' + (cy+33) + '" text-anchor="middle" font-size="24" fill="#1e1840">' + sym + '</text>';
+  };
+  return '<svg class="img" viewBox="0 0 160 214" width="170">' +
+    cell(55, 4, "\u25B2") + cell(55, 56, "\u2605") + cell(55, 108, "\u25A0") +
+    cell(55, 160, "\u25C6") + cell(3, 56, "\u25CF") + cell(107, 56, "\u2665") +
+    '</svg>';
+}
+function mirrorTextSVG(word){
+  const w = Math.max(160, word.length * 44 + 40);
+  return '<svg class="img" viewBox="0 0 ' + w + ' 70" width="' + Math.min(w, 320) + '">' +
+    '<rect x="0" y="0" width="' + w + '" height="70" rx="10" fill="#101b2e" stroke="#3b2f78"/>' +
+    '<text x="12" y="48" font-size="38" font-weight="bold" fill="#f5c542" font-family="Georgia, serif"' +
+    ' transform="translate(' + w + ',0) scale(-1,1)">' + word + '</text></svg>';
+}
+function morseGlyphSVG(code, x, y){
+  let g = "", cx = x;
+  for(const ch of code){
+    if(ch === "."){ g += '<circle cx="' + cx + '" cy="' + y + '" r="4" fill="#f5c542"/>'; cx += 12; }
+    else { g += '<rect x="' + cx + '" y="' + (y-4) + '" width="20" height="8" rx="3" fill="#f5c542"/>'; cx += 28; }
+  }
+  return {svg: g, width: cx - x};
+}
+function morsePuzzleSVG(legend, message){
+  let y = 34, g = '<rect x="0" y="0" width="380" height="280" rx="12" fill="#101b2e" stroke="#3b2f78"/>';
+  g += '<text x="18" y="24" font-size="14" fill="#a89fc9">Legende:</text>';
+  for(const [letter, code] of legend){
+    const gl = morseGlyphSVG(code, 46, y);
+    g += '<text x="22" y="' + (y+4) + '" font-size="16" fill="#f2eefb" font-weight="bold">' + letter + '</text>' + gl.svg;
+    y += 28;
+  }
+  y += 16;
+  g += '<text x="18" y="' + y + '" font-size="14" fill="#a89fc9">Geheimnis:</text>';
+  y += 24;
+  let x = 22;
+  for(const code of message){
+    const gl = morseGlyphSVG(code, x, y);
+    g += gl.svg;
+    x += gl.width + 18;
+  }
+  return '<svg class="img" viewBox="0 0 380 280" width="300">' + g + '</svg>';
+}
+
+
+function barRowSVG(heights, last){
+  let g = "";
+  heights.forEach(function(h, i){
+    const x = 10 + i * 34;
+    if(h === "?"){
+      g += '<rect x="' + x + '" y="8" width="24" height="52" rx="4" fill="#1e1840" stroke="#f5c542" stroke-width="2"/>' +
+           '<text x="' + (x+12) + '" y="42" text-anchor="middle" font-size="18" fill="#f5c542" font-weight="bold">?</text>';
+    } else {
+      g += '<rect x="' + x + '" y="' + (60 - h*10) + '" width="24" height="' + (h*10) + '" rx="4" fill="#8b5cf6"/>';
+    }
+  });
+  return '<svg viewBox="0 0 190 70" width="220">' + g + '</svg>';
+}
+function numGridSVG(cells){
+  let g = "";
+  for(let r = 0; r < 3; r++) for(let c = 0; c < 3; c++){
+    const v = cells[r][c], x = c * 56 + 4, y = r * 56 + 4;
+    g += '<rect x="' + x + '" y="' + y + '" width="52" height="52" rx="8" fill="#171232" stroke="#3b2f78"/>';
+    g += '<text x="' + (x+26) + '" y="' + (y+34) + '" text-anchor="middle" font-size="22" fill="#f2eefb" font-weight="bold">' + v + '</text>';
+  }
+  return '<svg class="img" viewBox="0 0 172 172" width="200">' + g + '</svg>';
+}
+function squareSymSVG(){
+  return '<svg viewBox="0 0 100 100" width="150">' +
+    '<rect x="20" y="20" width="60" height="60" fill="none" stroke="#f5c542" stroke-width="4"/>' +
+    '<circle cx="20" cy="20" r="5" fill="#8b5cf6"/>' +
+    '<circle cx="80" cy="20" r="5" fill="#8b5cf6"/>' +
+    '<circle cx="20" cy="80" r="5" fill="#8b5cf6"/>' +
+    '<circle cx="80" cy="80" r="5" fill="#8b5cf6"/>' +
+    '</svg>';
+}
+
+
+function sqDotsSVG(size){
+  let g = "";
+  const S = 18, r = size * S;
+  for(let i = 0; i < size; i++) for(let j = 0; j < size; j++){
+    g += '<circle cx="' + (50 - r/2 + j*S + S/2) + '" cy="' + (50 - r/2 + i*S + S/2) + '" r="5" fill="#f5c542"/>';
+  }
+  return '<svg viewBox="0 0 100 100" width="110">' + g + '</svg>';
+}
+
+/* ============================================================
+   FRAGE-DATENBANK (alle Lösungen handgeprüft)
+   d = Schwierigkeit 1 (leicht) … 5 (sehr schwer)
+   type "mc": options + korrekter Index · type "input": answers
+   ============================================================ */
+const CATS = {
+  seq:  {name:"Zahlenreihen",    icon:"\u{1F522}"},
+  word: {name:"Buchstaben & Wörter", icon:"\u{1F524}"},
+  pic:  {name:"Bilder & Muster", icon:"\u{1F5BC}"},
+  math: {name:"Mathe & Logik",   icon:"\u{1F9EE}"},
+  time: {name:"Zeit & Kalender", icon:"\u{1F555}"},
+  code: {name:"Codes & Systeme", icon:"\u{1F510}"},
+  ridd: {name:"Knobel-Klassiker", icon:"\u{1F9E0}"}
+};
+const PCT_BY_DIFF = {1:88, 2:74, 3:56, 4:34, 5:14};
+const TIME_BY_DIFF = {1:30, 2:35, 3:40, 4:45, 5:60};
+
+const PUZZLES = [
+/* ---------- Zahlenreihen ---------- */
+{cat:"seq", d:1, type:"input", q:"Setze die Reihe fort:<br><b>2, 4, 8, 16, 32, ___</b>",
+ answers:["64"], expl:"Jede Zahl wird verdoppelt: 32 × 2 = 64."},
+{cat:"seq", d:2, type:"input", q:"Setze die Reihe fort:<br><b>1, 1, 2, 3, 5, 8, ___</b>",
+ answers:["13"], expl:"Fibonacci-Folge: Jede Zahl ist die Summe der beiden Vorgänger. 5 + 8 = 13.",
+ hint:"Addiere immer die beiden Zahlen davor."},
+{cat:"seq", d:1, type:"input", q:"Setze die Reihe fort:<br><b>1, 4, 9, 16, 25, ___</b>",
+ answers:["36"], expl:"Das sind die Quadratzahlen: 1², 2², 3², 4², 5² — die nächste ist 6² = 36."},
+{cat:"seq", d:2, type:"input", q:"Setze die Reihe fort:<br><b>2, 3, 5, 7, 11, 13, ___</b>",
+ answers:["17"], expl:"Das sind die Primzahlen. Die nächste Primzahl nach 13 ist 17."},
+{cat:"seq", d:3, type:"input", q:"Setze die Reihe fort:<br><b>3, 6, 11, 18, 27, ___</b>",
+ answers:["38"], expl:"Die Abstände wachsen um 2: +3, +5, +7, +9, dann +11. 27 + 11 = 38.",
+ hint:"Schau dir die Abstände zwischen den Zahlen an."},
+{cat:"seq", d:2, type:"input", q:"Setze die Reihe fort:<br><b>31, 28, 31, 30, ___</b>",
+ answers:["31"], expl:"Das sind die Tagesanzahlen der Monate: Januar (31), Februar (28), März (31), April (30) — also Mai mit 31 Tagen.",
+ hint:"Denk an den Kalender."},
+{cat:"seq", d:2, type:"input", q:"Setze die Reihe fort:<br><b>100, 81, 64, 49, 36, ___</b>",
+ answers:["25"], expl:"Absteigende Quadratzahlen: 10², 9², 8², 7², 6² — die nächste ist 5² = 25."},
+{cat:"seq", d:3, type:"input", q:"Setze die Reihe fort:<br><b>0, 1, 3, 6, 10, 15, ___</b>",
+ answers:["21"], expl:"Dreieckszahlen: Es wird +1, +2, +3, +4, +5 addiert — als Nächstes +6. 15 + 6 = 21.",
+ hint:"Die Abstände wachsen jeweils um 1."},
+{cat:"seq", d:4, type:"input", q:"Setze die Reihe fort:<br><b>4, 6, 10, 14, 22, 26, ___</b>",
+ answers:["34"], expl:"Alle Zahlen sind das Doppelte einer Primzahl: 2·2, 2·3, 2·5, 2·7, 2·11, 2·13 — die nächste ist 2·17 = 34.",
+ hint:"Teile jede Zahl durch 2."},
+{cat:"seq", d:4, type:"input", q:"Setze die Reihe fort:<br><b>77, 49, 36, 18, ___</b>",
+ answers:["8"], expl:"Jede Zahl ist das Produkt ihrer Ziffern: 7·7 = 49, 4·9 = 36, 3·6 = 18, 1·8 = 8.",
+ hint:"Multipliziere die Ziffern der jeweiligen Zahl."},
+{cat:"seq", d:5, type:"input", q:"Setze die Reihe fort:<br><b>8, 3, 1, 5, 9, 6, 7, 4, ___</b>",
+ answers:["2"], expl:"Die Zahlen 1–9 stehen hier alphabetisch sortiert: acht, drei, eins, fünf, neun, sechs, sieben, vier, zwei. Es fehlt die 2.",
+ hint:"Sprich die Zahlwörter einmal laut aus — und sortiere sie."},
+{cat:"seq", d:5, type:"mc", q:"Setze die Reihe fort:<br><b>1, 11, 21, 1211, 111221, ___</b>",
+ options:["312211","122113","311222","211122"], correct:0,
+ expl:"„Lies und sag“-Folge: Man beschreibt die Vorgängerzahl. 111221 liest man als „drei Einsen, zwei Zweien, eine Eins“ → 312211."},
+{cat:"seq", d:5, type:"mc", q:"Setze die Reihe fort:<br><b>1, 2, 6, 42, 1806, ___</b>",
+ options:["3263442","3612","36504","3263443"], correct:0,
+ expl:"Jede Zahl wird mit (sich selbst + 1) multipliziert: 1·2 = 2, 2·3 = 6, 6·7 = 42, 42·43 = 1806, 1806·1807 = 3.263.442."},
+{cat:"seq", d:3, type:"input", q:"Setze die Reihe fort:<br><b>2, 5, 10, 17, 26, ___</b>",
+ answers:["37"], expl:"Es gilt n² + 1: 1+1, 4+1, 9+1, 16+1, 25+1 — die nächste ist 36 + 1 = 37.",
+ hint:"Vergleiche mit den Quadratzahlen 1, 4, 9, 16, 25."},
+{cat:"seq", d:4, type:"input", q:"Setze die Reihe fort:<br><b>1, 5, 13, 25, 41, ___</b>",
+ answers:["61"], expl:"Die Abstände wachsen um 4: +4, +8, +12, +16, dann +20. 41 + 20 = 61.",
+ hint:"Schau dir die Differenzen an — sie sind alle durch 4 teilbar."},
+{cat:"seq", d:2, type:"input", q:"Setze die Reihe fort:<br><b>2, 6, 12, 20, 30, ___</b>",
+ answers:["42"], expl:"Es gilt n·(n+1): 1·2, 2·3, 3·4, 4·5, 5·6 — die nächste ist 6·7 = 42."},
+{cat:"seq", d:4, type:"input", q:"Setze die Reihe fort:<br><b>2, 3, 5, 9, 17, ___</b>",
+ answers:["33"], expl:"Die Abstände verdoppeln sich: +1, +2, +4, +8, dann +16. 17 + 16 = 33.",
+ hint:"Verdopple die Abstände."},
+
+/* ---------- Buchstaben & Wörter ---------- */
+{cat:"word", d:3, type:"input", q:"Setze die Buchstabenreihe fort:<br><b>E, Z, D, V, F, S, S, A, N, ___</b>",
+ answers:["z"], expl:"Das sind die Anfangsbuchstaben der Zahlwörter: eins, zwei, drei, vier, fünf, sechs, sieben, acht, neun — als Nächstes kommt zehn→ Z.",
+ hint:"Sprich die Buchstaben als Wortanfänge."},
+{cat:"word", d:4, type:"input", q:"Setze die Buchstabenreihe fort:<br><b>A, C, F, J, O, ___</b>",
+ answers:["u"], expl:"Die Sprünge wachsen: +2, +3, +4, +5 Buchstaben — als Nächstes +6. O + 6 = U.",
+ hint:"Zähle die Sprünge zwischen den Buchstaben im Alphabet."},
+{cat:"word", d:4, type:"mc", q:"Setze die Buchstabenreihe fort:<br><b>Z, A, Y, B, X, C, ___</b>",
+ options:["W","V","D","X"], correct:0,
+ expl:"Es wechseln sich zwei Reihen ab: rückwärts vom Alphabet-Ende (Z, Y, X, …) und vorwärts vom Anfang (A, B, C, …). Als Nächstes kommt W."},
+{cat:"word", d:1, type:"input", q:"Setze die Buchstabenreihe fort:<br><b>M, D, M, D, F, S, ___</b>",
+ answers:["s"], expl:"Das sind die Anfangsbuchstaben der Wochentage: Montag, Dienstag, Mittwoch, Donnerstag, Freitag, Samstag, Sonntag."},
+{cat:"word", d:3, type:"input", q:"Setze die Buchstabenreihe fort:<br><b>A, D, G, J, ___</b>",
+ answers:["m"], expl:"Es folgt jeder dritte Buchstabe: A (1), D (4), G (7), J (10) — also M (13)."},
+{cat:"word", d:3, type:"input", q:"Welches Wort verbirgt sich hinter den Zahlen?<br><b>8 – 1 – 19 – 5</b><br><small>(A = 1, B = 2, C = 3, …)</small>",
+ answers:["hase"], expl:"8 = H, 1 = A, 19 = S, 5 = E → HASE."},
+{cat:"word", d:4, type:"input", q:"Welches Wort verbirgt sich hinter den Zahlen?<br><b>26 – 9 – 20 – 18 – 15 – 14 – 5</b><br><small>(A = 1, B = 2, C = 3, …)</small>",
+ answers:["zitrone"], expl:"26 = Z, 9 = I, 20 = T, 18 = R, 15 = O, 14 = N, 5 = E → ZITRONE."},
+{cat:"word", d:2, type:"mc", q:"Welches dieser Wörter liest sich vorwärts wie rückwärts gleich?",
+ options:["LAGERREGAL","FAHRRADKETTE","SCHRAUBENKOPF","KANINCHENSTALL"], correct:0,
+ expl:"LAGERREGAL ist ein Palindrom: L-A-G-E-R-R-E-G-A-L — von beiden Seiten gleich."},
+{cat:"word", d:3, type:"input", q:"Sortiere die Buchstaben von <b>OSTERN</b> neu um:<br>Es entsteht ein Wort dafür, was man sein Essen am Lagerfeuer tut.",
+ answers:["rosten"], expl:"O-S-T-E-R-N umsortiert ergibt ROSTEN."},
+{cat:"word", d:3, type:"input", q:"Wie viele <b>F</b> stehen in diesem Satz?<br><b>„FINF FISCHER FANGEN FRISCHE FORELLEN.“</b>",
+ answers:["6","sechs"], expl:"FINF (2), FISCHER (1), FANGEN (1), FRISCHE (1), FORELLEN (1) — zusammen 6. Das F am Ende von „FINF“ wird leicht übersehen!",
+ hint:"Lies langsam Wort für Wort — auch die Endungen."},
+{cat:"word", d:1, type:"mc", q:"Welches Wort gehört nicht in die Reihe?",
+ options:["Stunde","Minute","Woche","Gramm"], correct:3,
+ expl:"Gramm ist eine Gewichtseinheit — Stunde, Minute und Woche sind Zeiteinheiten."},
+{cat:"word", d:2, type:"mc", q:"Welches Wort wird immer <b>falsch</b> geschrieben?",
+ options:["falsch","richtig","klar","deutsch"], correct:0,
+ expl:"Das Wort „falsch“ wird immer falsch geschrieben — eben f-a-l-s-c-h."},
+{cat:"word", d:4, type:"mc", q:"Sortiere die Einheiten <b>von klein nach groß</b>:<br>Mikrometer, Kilometer, Zentimeter, Millimeter",
+ options:["Mikrometer, Millimeter, Zentimeter, Kilometer","Millimeter, Mikrometer, Zentimeter, Kilometer","Mikrometer, Zentimeter, Millimeter, Kilometer","Zentimeter, Mikrometer, Millimeter, Kilometer"], correct:0,
+ expl:"1 Mikrometer = 0,001 mm, dann 1 Millimeter, 1 Zentimeter = 10 mm und 1 Kilometer = 1.000.000 mm."},
+{cat:"word", d:3, type:"input", q:"Welches Getränk versteckt sich in diesem Wort?<br><b>SCHWEINESCHNITZEL</b>",
+ answers:["wein"], expl:"Direkt in der Mitte steckt W-E-I-N: SCHWEINESCHNITZEL.",
+ hint:"Schau dir die Mitte des Wortes an."},
+{cat:"word", d:1, type:"input", q:"Ein Wort, zwei Bedeutungen: Sitzgelegenheit im Park <b>und</b> Geldinstitut.<br>Wie heißt das Wort?",
+ answers:["bank"], expl:"Die BANK — zum Sitzen und zum Geld."},
+{cat:"word", d:3, type:"input", q:"Welcher Buchstabe steht genau in der <b>Mitte</b> des deutschen Alphabets (26 Buchstaben, ohne Umlaute)?",
+ answers:["m"], expl:"26 Buchstaben → der 13. ist der mittlere: A (1) … M (13) … Z (26)."},
+
+/* ---------- Bilder & Muster ---------- */
+{cat:"pic", d:1, type:"input",
+ svg: function(){ return diceRow([1,2,3,4,5]) + '<div style="text-align:center; margin-top:8px;"><b style="font-size:1.3rem;">?</b></div>'; },
+ q:"Setze die Würfelreihe fort: Welcher Würfel kommt als Nächstes?<br>Antworte mit der Zahl der Augen.",
+ answers:["6"], expl:"Die Augenzahlen steigen um 1: 1, 2, 3, 4, 5 — der nächste Würfel zeigt 6 Punkte."},
+{cat:"pic", d:1, type:"mc",
+ svg: function(){ return '<div style="font-size:1.6rem; letter-spacing:10px;">\u25CF&nbsp;\u25A0&nbsp;\u25B2&nbsp;\u25CF&nbsp;\u25A0&nbsp;<span style="color:var(--gold);">?</span></div>'; },
+ q:"Welche Form kommt als Nächstes in die Reihe?",
+ options:[shapeSVG("triangle"), shapeSVG("circle"), shapeSVG("square"), shapeSVG("diamond")], correct:0,
+ expl:"Die drei Formen wiederholen sich im Kreis: Kreis, Quadrat, Dreieck, Kreis, Quadrat — als Nächstes ein Dreieck."},
+{cat:"pic", d:2, type:"mc",
+ svg: function(){ return pieSVG(0.25) + " " + pieSVG(0.5) + " " + pieSVG(0.75) + ' <span style="font-size:1.5rem; font-weight:bold; color:var(--gold);">?</span>'; },
+ q:"Welcher Kreis vervollständigt die Reihe?",
+ options:[pieSVG(1), pieSVG(0.25), pieSVG(0.5), pieSVG(0.75)], correct:0,
+ expl:"Der gefüllte Anteil wächst um ein Viertel: ¼, ½, ¾ — als Nächstes der volle Kreis."},
+{cat:"pic", d:3, type:"input",
+ svg: function(){ return triDotsSVG(1) + " " + triDotsSVG(2) + " " + triDotsSVG(3) + " " + triDotsSVG(4) + ' <span style="font-size:1.4rem; font-weight:bold; color:var(--gold);">?</span>'; },
+ q:"Die Punkte bilden Dreiecke: 1, 3, 6, 10 Punkte.<br>Wie viele Punkte hat das nächste Dreieck?",
+ answers:["15"], expl:"Dreieckszahlen: Es kommt jeweils eine Reihe dazu (+2, +3, +4, +5, dann +6). 10 + 5 = 15.",
+ hint:"Zähle die fehlende Reihe dazu."},
+{cat:"pic", d:2, type:"mc",
+ svg: function(){ return arrowSVG(0) + " " + arrowSVG(45) + " " + arrowSVG(90) + " " + arrowSVG(135) + ' <span style="font-size:1.5rem; font-weight:bold; color:var(--gold);">?</span>'; },
+ q:"Der Pfeil dreht sich weiter. Wohin zeigt er als Nächstes?",
+ options:[arrowSVG(180), arrowSVG(225), arrowSVG(90), arrowSVG(315)], correct:0,
+ expl:"Der Pfeil dreht sich bei jedem Schritt um 45° im Uhrzeigersinn. Nach Südost (135°) kommt Süd (180°)."},
+{cat:"pic", d:3, type:"mc",
+ svg: function(){ return gridSVG([["circle","square","triangle"],["square","triangle","circle"],["triangle","circle","?"]]); },
+ q:"Welches Symbol fehlt im Raster? In jeder Reihe und Spalte kommt jede Form genau einmal vor.",
+ options:[shapeSVG("square"), shapeSVG("circle"), shapeSVG("triangle"), shapeSVG("diamond")], correct:0,
+ expl:"Reihe 3 enthält bereits Dreieck und Kreis — es fehlt das Quadrat. Das passt auch zur dritten Spalte."},
+{cat:"pic", d:4, type:"input",
+ svg: function(){ return clockSVG(3, 0, "So sieht die Uhr im Spiegel aus"); },
+ q:"Eine Spiegeluhr hängt dir gegenüber. Im Spiegel sieht die Uhr <b>so</b> aus (Bild).<br>Wie spät ist es wirklich?<br><small>Antworte z.&nbsp;B. mit „9:00“ oder einfach der Stunde.</small>",
+ answers:["9","9:00","9 uhr","21","21 uhr","21:00","900"], expl:"Der Spiegel vertauscht links und rechts. Eine Uhr, die im Spiegel 3:00 zeigt, zeigt wirklich 9:00. Regel: Wirkliche Zeit = 12:00 − gespiegelte Zeit.",
+ hint:"Spiegle die Zeiger an der senkrechten Achse (12–6)."},
+{cat:"pic", d:3, type:"input",
+ svg: function(){ return triCountSVG(); },
+ q:"Wie viele <b>Dreiecke</b> aller Größen siehst du in dieser Figur?",
+ answers:["6"], expl:"3 kleine Dreiecke, 2 Dreiecke aus je zwei Teilen und 1 großes Dreieck — zusammen 6.",
+ hint:"Vergiss nicht die zusammengesetzten Dreiecke."},
+{cat:"pic", d:2, type:"mc",
+ svg: function(){ return dominoSVG(2,3) + " " + dominoSVG(3,4) + " " + dominoSVG(4,5) + ' <span style="font-size:1.5rem; font-weight:bold; color:var(--gold);">?</span>'; },
+ q:"Welcher Domino passt als Nächstes in die Reihe?",
+ options:[dominoSVG(5,6), dominoSVG(6,6), dominoSVG(4,6), dominoSVG(5,4)], correct:0,
+ expl:"Beide Hälften zählen jeweils um 1 hoch: oben 2, 3, 4, 5 — unten 3, 4, 5, 6."},
+{cat:"pic", d:2, type:"mc",
+ svg: function(){ return '<div style="font-size:2.4rem; font-family:Georgia, serif;">F&nbsp;&#8635;&nbsp;F&#8635;&nbsp;F&#8635;&nbsp;F&#8635;&nbsp;<span style="color:var(--gold);">?</span></div>'; },
+ q:"Der Buchstabe F wird bei jedem Schritt um 90° weitergedreht.<br>Welches F kommt als Nächstes?",
+ options:[
+   '<svg viewBox="0 0 60 60" width="54"><text x="14" y="44" font-size="40" font-family="Georgia, serif" fill="#f2eefb">F</text></svg>',
+   '<svg viewBox="0 0 60 60" width="54"><text x="14" y="44" font-size="40" font-family="Georgia, serif" fill="#f2eefb" transform="rotate(90 30 30)">F</text></svg>',
+   '<svg viewBox="0 0 60 60" width="54"><text x="14" y="44" font-size="40" font-family="Georgia, serif" fill="#f2eefb" transform="rotate(180 30 30)">F</text></svg>',
+   '<svg viewBox="0 0 60 60" width="54"><text x="14" y="44" font-size="40" font-family="Georgia, serif" fill="#f2eefb" transform="rotate(270 30 30)">F</text></svg>'
+ ], correct:0,
+ expl:"Nach einer vollen Drehung (4 × 90°) steht das F wieder aufrecht wie am Anfang."},
+{cat:"pic", d:2, type:"input",
+ svg: function(){ return clockSVG(3, 0); },
+ q:"Welcher Winkel (in Grad) liegt zwischen dem Stunden- und dem Minutenzeiger?",
+ answers:["90","90 grad","neunzig"], expl:"Zur vollen Stunde liegen die Zeiger 3 Zahlenfelder auseinander: 3 × 30° = 90°."},
+{cat:"pic", d:2, type:"mc",
+ svg: function(){ return colorRowSVG(["#e74c3c","#2ecc71","#2ecc71","#e74c3c","#2ecc71","#2ecc71","#e74c3c","?"]); },
+ q:"Welche Farbe kommt als Nächstes in die Reihe?",
+ options:['<svg viewBox="0 0 40 40" width="36"><rect width="40" height="40" rx="6" fill="#2ecc71"/></svg>',
+          '<svg viewBox="0 0 40 40" width="36"><rect width="40" height="40" rx="6" fill="#e74c3c"/></svg>',
+          '<svg viewBox="0 0 40 40" width="36"><rect width="40" height="40" rx="6" fill="#3498db"/></svg>',
+          '<svg viewBox="0 0 40 40" width="36"><rect width="40" height="40" rx="6" fill="#f5c542"/></svg>'], correct:0,
+ expl:"Das Muster ist: Rot, dann zwei Grüne — nach Rot folgen also zwei Grüne, als Nächstes Grün."},
+{cat:"pic", d:4, type:"mc",
+ svg: function(){ return cubeNetSVG(); },
+ q:"Das ist das Abwicklungsnetz eines Würfels (Dreieck, Stern, Quadrat, Karo, Kreis, Herz).<br>Welches Symbol liegt dem <b>Stern</b> auf der gegenüberliegenden Seite?",
+ options:['<span style="font-size:1.6rem;">\u25C6</span>',
+          '<span style="font-size:1.6rem;">\u25A0</span>',
+          '<span style="font-size:1.6rem;">\u25CF</span>',
+          '<span style="font-size:1.6rem;">\u2665</span>'], correct:0,
+ expl:"Im senkrechten Streifen liegen das 1. und 3. Feld sowie das 2. und 4. Feld gegenüber: Dreieck ↔ Quadrat und Stern ↔ Karo. Kreis und Herz liegen ebenfalls gegenüber."},
+
+/* ---------- Mathe & Logik ---------- */
+{cat:"math", d:4, type:"input",
+ q:"Ein Tennisschläger und ein Ball kosten zusammen <b>1,10 €</b>.<br>Der Schläger kostet <b>1 € mehr</b> als der Ball.<br>Wie viel kostet der Ball?",
+ answers:["5","0,05","5 cent","0.05"], expl:"Nicht 10 Cent! Ball = x, Schläger = x + 1. x + (x+1) = 1,10 → 2x = 0,10 → x = 0,05. Der Ball kostet 5 Cent.",
+ hint:"Probiere eine Gleichung: Ball = x, Schläger = x + 1."},
+{cat:"math", d:4, type:"mc",
+ q:"3 Katzen fangen in 3 Minuten 3 Mäuse.<br>Wie viele Katzen brauchen 100 Minuten, um 100 Mäuse zu fangen?",
+ options:["3","33","100","300"], correct:0,
+ expl:"Die Geschwindigkeit ändert sich nicht mit der Zeit: 3 Katzen fangen in derselben Zeit, in der sie 3 Mäuse fangen, auch 100 Mäuse (wenn es 100 Minuten dauert)."},
+{cat:"math", d:4, type:"input",
+ q:"Seerosen auf einem See verdoppeln sich jeden Tag.<br>Nach 48 Tagen ist der See komplett bedeckt.<br>Nach wie vielen Tagen war er <b>halb</b> bedeckt?",
+ answers:["47"], expl:"Weil sich die Fläche täglich verdoppelt, war der See einen Tag vor der Vollbedeckung genau zur Hälfte bedeckt: am 47. Tag.",
+ hint:"Denk rückwärts von Tag 48."},
+{cat:"math", d:3, type:"input",
+ q:"Ein Ziegel wiegt <b>1 kg plus ein halber Ziegel</b>.<br>Wie viel wiegt der ganze Ziegel?",
+ answers:["2","2 kg","zwei"], expl:"Ziegel = 1 + Ziegel/2 → Ziegel/2 = 1 → Ziegel = 2 kg.",
+ hint:"Ein halber Ziegel muss dann genau 1 kg wiegen."},
+{cat:"math", d:4, type:"mc",
+ q:"Ein Preis steigt um 25 % und fällt danach um 25 %.<br>Wie steht er am Ende im Vergleich zum Anfangspreis?",
+ options:["6,25 % niedriger","genau gleich","5 % niedriger","12,5 % niedriger"], correct:0,
+ expl:"1,25 × 0,75 = 0,9375. Der Endpreis beträgt 93,75 % des Anfangspreises — also 6,25 % weniger."},
+{cat:"math", d:3, type:"input",
+ q:"5 Personen treffen sich, und jede begrüßt jede mit einem Handschlag.<br>Wie viele Handschläge gibt es insgesamt?",
+ answers:["10","zehn"], expl:"Jede von 5 Personen schlägt 4 Hände — das sind 20, aber jeder Handschlag wurde doppelt gezählt: 20 ÷ 2 = 10.",
+ hint:"Zeichne 5 Punkte und verbinde jedes Paar."},
+{cat:"math", d:4, type:"input",
+ q:"Als Anna 6 Jahre alt war, war ihr Bruder halb so alt wie sie.<br>Anna ist jetzt 70. Wie alt ist ihr Bruder?",
+ answers:["67"], expl:"Als Anna 6 war, war der Bruder 3 — der Altersunterschied bleibt immer 3 Jahre. Also ist der Bruder jetzt 70 − 3 = 67.",
+ hint:"Der Altersunterschied bleibt ein Leben lang gleich."},
+{cat:"math", d:3, type:"mc",
+ q:"2 Väter und 2 Söhne gehen angeln. Jeder fängt genau einen Fisch —<br>trotzdem sind es nur <b>3</b> Fische. Wie kann das sein?",
+ options:["Es sind nur 3 Personen","Einer hat keinen Fisch gefangen","Zwei Fische sind entwischt","Ein Fisch wurde geteilt"], correct:0,
+ expl:"Es sind Großvater, Vater und Sohn: Der Vater ist gleichzeitig Sohn. 2 Väter (Großvater + Vater) und 2 Söhne (Vater + Sohn) = 3 Personen."},
+{cat:"math", d:2, type:"input",
+ q:"Ein Bauer hat 17 Schafe. Alle außer 9 laufen davon.<br>Wie viele Schafe bleiben übrig?",
+ answers:["9","neun"], expl:"„Alle außer 9“ bedeutet: genau 9 bleiben. Die Zahl 17 ist die Ablenkung."},
+{cat:"math", d:3, type:"mc",
+ q:"Du nimmst an einem Rennen teil und überholst den Zweiten.<br>Auf welchem Platz bist du jetzt?",
+ options:["Zweiter","Erster","Dritter","Kommt darauf an"], correct:0,
+ expl:"Wenn du den Zweiten überholst, nimmst du dessen Platz ein — du bist Zweiter, nicht Erster."},
+{cat:"math", d:2, type:"mc",
+ q:"Wie viele Geburtstage hat der Durchschnittsmensch?",
+ options:["1","ungefähr 80","ungefähr 30","ungefähr 60"], correct:0,
+ expl:"Geboren wird man nur einmal — also hat jeder Mensch genau 1 Geburtstag. Alle anderen sind Jahrestage davon."},
+{cat:"math", d:3, type:"mc",
+ q:"Wie viele Tiere jeder Art nahm <b>Moses</b> mit auf die Arche?",
+ options:["0","2","7","40"], correct:0,
+ expl:"Nicht Moses, sondern Noah baute die Arche. Moses hat gar keine Tiere mitgenommen — der Name ist die Ablenkung."},
+{cat:"math", d:2, type:"mc",
+ q:"Wie viele Monate im Jahr haben <b>28 Tage</b>?",
+ options:["12","1","2","11"], correct:0,
+ expl:"Jeder Monat hat (mindestens) 28 Tage — also alle 12."},
+{cat:"math", d:3, type:"input",
+ q:"Ich bin eine Zahl <b>zwischen 60 und 70</b>.<br>Ich bin gerade, und meine Quersumme ist 12.<br>Welche Zahl bin ich?",
+ answers:["66"], expl:"Zwischen 60 und 70 mit Quersumme 12 kommt nur 66 infrage (6 + 6 = 12) — und 66 ist gerade.",
+ hint:"Prüfe die Quersummen aller geraden Zahlen in dem Bereich."},
+{cat:"math", d:4, type:"input",
+ q:"Wie oft kommt die Ziffer <b>1</b> vor, wenn man alle Zahlen von 1 bis 20 aufschreibt?",
+ answers:["12","zwölf"], expl:"In 1 (1×), 10 (1×), 11 (2×) und 12–19 (je 1× in der Zehnerstelle, also 8×): 1 + 1 + 2 + 8 = 12.",
+ hint:"Denk an die Zehner- und die Einerstelle getrennt."},
+{cat:"math", d:3, type:"mc",
+ q:"Ein Blatt Papier wird 3-mal in der Mitte gefaltet.<br>Dann wird ein Loch hineingestanzt. Wie viele Löcher hat das Blatt danach?",
+ options:["8","2","4","6"], correct:0,
+ expl:"Jedes Falten verdoppelt die Schichten: 2 × 2 × 2 = 8 Schichten. Das Loch trifft alle 8 Schichten."},
+{cat:"math", d:1, type:"mc",
+ q:"Was wiegt mehr?",
+ options:["1 kg Federn und 1 kg Eisen wiegen gleich viel","1 kg Eisen","1 kg Federn","Kann man nicht sagen"], correct:0,
+ expl:"Ein Kilogramm ist ein Kilogramm — egal ob Federn oder Eisen. Eisen sieht nur dichter aus."},
+{cat:"math", d:4, type:"input",
+ q:"3 Hühner legen in 3 Tagen 3 Eier.<br>Wie viele Eier legen 6 Hühner in 6 Tagen?",
+ answers:["12","zwölf"], expl:"Ein Huhn legt 1 Ei in 3 Tagen. In 6 Tagen legt ein Huhn 2 Eier — 6 Hühner legen also 12 Eier.",
+ hint:"Rechne zuerst aus, was 1 Huhn in 3 Tagen schafft."},
+{cat:"math", d:5, type:"mc",
+ q:"Wie oft überholen sich der Minutenzeiger und der Stundenzeiger<br>zwischen 12:00 und 24:00 Uhr?",
+ options:["11","10","12","23"], correct:0,
+ expl:"Der Minutenzeiger holt den Stundenzeiger alle 12/11 Stunden ein — in 12 Stunden genau 11 Mal (der 12. Überholvorgang wäre erst bei 24:00)."},
+{cat:"math", d:5, type:"input",
+ q:"Setze die Reihe fort:<br><b>1, 4, 13, 40, 121, ___</b>",
+ answers:["364"], expl:"Jede Zahl wird mit 3 multipliziert und 1 addiert: 1·3+1 = 4, 4·3+1 = 13, 13·3+1 = 40, 40·3+1 = 121, 121·3+1 = 364.",
+ hint:"Probiere: ×3 und dann +1."},
+{cat:"math", d:2, type:"input",
+ q:"Wie viele <b>Minuten</b> hat ein Tag?",
+ answers:["1440"], expl:"24 Stunden × 60 Minuten = 1440 Minuten."},
+
+/* ---------- Zeit & Kalender ---------- */
+{cat:"time", d:2, type:"input",
+ q:"Wie viele <b>Sekunden</b> hat ein Tag?",
+ answers:["86400","86.400"], expl:"24 Stunden × 60 Minuten × 60 Sekunden = 86.400 Sekunden.",
+ hint:"Erst Stunden zu Minuten, dann zu Sekunden."},
+{cat:"time", d:5, type:"mc",
+ q:"Auf welchen Wochentag fiel der <b>1. Januar 2000</b>?",
+ options:["Samstag","Sonntag","Freitag","Montag"], correct:0,
+ expl:"Der 1. Januar 2000 war ein Samstag — das Millenniums-Wochenende begann mit Samstag."},
+{cat:"time", d:4, type:"mc",
+ q:"Welches Datum ist <b>100 Tage</b> nach dem 1. Januar eines Nicht-Schaltjahres?",
+ options:["11. April","10. April","11. Mai","9. April"], correct:0,
+ expl:"Januar (31) + Februar (28) + März (31) = 90 Tage. Der Tag 91 ist der 1. April, also ist der Tag 101 der 11. April."},
+{cat:"time", d:2, type:"mc",
+ q:"Heute ist <b>Mittwoch</b>. Auf welchen Wochentag fällt <b>überübermorgen</b>?",
+ options:["Samstag","Freitag","Sonntag","Mittwoch"], correct:0,
+ expl:"Übermorgen ist Freitag, überübermorgen ist Samstag (Mittwoch + 3 Tage)."},
+{cat:"time", d:3, type:"input",
+ q:"Eine Uhr geht <b>2 Minuten pro Stunde nach</b>.<br>Nach wie vielen Stunden geht sie genau <b>eine Stunde</b> nach?",
+ answers:["30","dreißig"], expl:"Pro Stunde sammeln sich 2 Minuten Rückstand an. 60 ÷ 2 = 30 Stunden, bis der Rückstand 60 Minuten beträgt."},
+{cat:"time", d:3, type:"input",
+ q:"Ein Jahr hat 365 Tage. Wie viele <b>Stunden</b> sind das?<br><small>(Schaltjahre ignorieren)</small>",
+ answers:["8760"], expl:"365 × 24 = 8760 Stunden."},
+
+/* ---------- Codes & Systeme ---------- */
+{cat:"code", d:3, type:"mc",
+ q:"Die Binärzahl <b>101</b> — welcher Dezimalwert steckt dahinter?",
+ options:["5","3","7","101"], correct:0,
+ expl:"Binär von rechts: 1·1 + 0·2 + 1·4 = 5."},
+{cat:"code", d:4, type:"input",
+ q:"Die Binärzahl <b>1101</b> — welcher Dezimalwert steckt dahinter?",
+ answers:["13","dreizehn"], expl:"Von rechts: 1·1 + 0·2 + 1·4 + 1·8 = 13.",
+ hint:"Die Stellenwerte sind 1, 2, 4 und 8."},
+{cat:"code", d:4, type:"mc",
+ svg: function(){ return morsePuzzleSVG([["O","---"],["H","...."],["A",".-"],["L",".-.."]], ["....",".-",".-..",".-..","---"]); },
+ q:"Entziffere die Morse-Botschaft mithilfe der Legende.<br>Welches Wort steckt dahinter?",
+ options:["HALLO","HOTEL","ALPHA","HANNO"], correct:0,
+ expl:"Die fünf Gruppen entsprechen H, A, L, L, O — also HALLO."},
+{cat:"code", d:3, type:"input",
+ q:"Ein Freund verschlüsselt seine Nachrichten: Jeder Buchstabe wurde <b>um 1 im Alphabet verschoben</b> (a→b, b→c, …).<br>Was bedeutet: <b>IBVT</b>?",
+ answers:["haus"], expl:"Jeden Buchstaben um 1 zurück: I→H, B→A, V→U, T→S → HAUS."},
+{cat:"code", d:2, type:"input",
+ svg: function(){ return mirrorTextSVG("LAGER"); },
+ q:"Dieses Wort fotografierst du im Spiegel (Bild).<br>Welches Wort steht wirklich auf dem Schild?",
+ answers:["lager"], expl:"Der Spiegel vertauscht links und rechts — auf dem Schild steht LAGER."},
+{cat:"code", d:3, type:"mc",
+ q:"Welche Zahl verbirgt sich hinter der römischen Zahl <b>MCMXCIX</b>?",
+ options:["1999","1899","2009","1996"], correct:0,
+ expl:"M = 1000, CM = 900, XC = 90, IX = 9 → 1000 + 900 + 90 + 9 = 1999."},
+{cat:"code", d:2, type:"input",
+ q:"Welche Zahl steckt hinter der römischen Zahl <b>XLII</b>?",
+ answers:["42","zweiundvierzig"], expl:"XL = 40 (10 vor 50 abziehen), II = 2 → 42."},
+
+/* ---------- Knobel-Klassiker ---------- */
+{cat:"ridd", d:2, type:"mc",
+ q:"Ein Bauer muss mit einem Boot über einen Fluss: Wolf, Ziege und Kohlkopf sind dabei. Das Boot fasst ihn und <b>einen</b> Gegenstand. Lässt er Wolf und Ziege allein, frisst der Wolf die Ziege. Lässt er Ziege und Kohl allein, frisst die Ziege den Kohl.<br><b>Was nimmt er zuerst mit?</b>",
+ options:["Die Ziege","Den Wolf","Den Kohlkopf","Egal — alles geht"], correct:0,
+ expl:"Nur bei der Ziege bleibt ein Schaden zurück: Wolf und Kohl vertragen sich. Also zuerst die Ziege."},
+{cat:"ridd", d:3, type:"mc",
+ q:"Zwei Kinder wurden am <b>gleichen Tag, im gleichen Jahr, von denselben Eltern</b> geboren — sind aber <b>keine Zwillinge</b>. Wie ist das möglich?",
+ options:["Sie sind zwei von Drillingen","Sie sind Adoptivkinder","Eines wurde später eingetragen","Das ist unmöglich"], correct:0,
+ expl:"Es sind zwei von Drillingen (oder Vierlingen) — Zwillinge müssen nicht die einzigen Geschwister mit demselben Geburtstermin sein."},
+{cat:"ridd", d:4, type:"mc",
+ q:"Ein Mann wohnt im 10. Stock. Jeden Tag fährt er mit dem Aufzug in den 5. Stock und läuft die restlichen 5 Etagen zu Fuß — außer an Regentagen, dann fährt er direkt nach oben. Warum?",
+ options:["Er ist zu klein und erreicht nur den Knopf bis 5 — am Regentag hat er seinen Schirm dabei","Er will jeden Tag Sport machen","Der Aufzug fährt nie in den 10. Stock","Er vergisst sonst die Stockwerke"], correct:0,
+ expl:"Der Mann ist klein und erreicht im Aufzug nur den Knopf für die 5. Etage. Am Regentag hat er seinen Schirm dabei und tippt damit den Knopf für den 10. Stock."},
+{cat:"ridd", d:4, type:"mc",
+ q:"Im Erdgeschoss gibt es 3 Lichtschalter, einer davon steuert eine Lampe im Keller (man sieht das Licht nicht von oben). Du darfst <b>einmal</b> in den Keller gehen. Wie findest du sicher den richtigen Schalter?",
+ options:["Schalter 1 eine Weile anlassen, dann ausmachen, Schalter 2 anlassen — im Keller: brennt = 2, warm = 1, kalt = 3","Alle drei gleichzeitig anmachen","Einzeln durchprobieren mit 3 Kellergängen","Das ist unmöglich"], correct:0,
+ expl:"Die Glühbirne zeigt es dreifach: Sie brennt (Schalter 2), sie ist warm (Schalter 1 war an) oder sie ist kalt und aus (Schalter 3)."},
+{cat:"ridd", d:2, type:"input",
+ q:"Wie viele <b>Bundesländer</b> hat Deutschland?",
+ answers:["16","sechzehn"], expl:"Deutschland besteht aus 16 Bundesländern, darunter die 3 Stadtstaaten Berlin, Hamburg und Bremen."},
+{cat:"ridd", d:2, type:"input",
+ q:"Wie viele <b>Beine</b> haben insgesamt 3 Spinnen?",
+ answers:["24","vierundzwanzig"], expl:"Eine Spinne hat 8 Beine — 3 × 8 = 24."},
+
+/* ---------- Erweiterungspaket 2 ---------- */
+{cat:"seq", d:3, type:"input", q:"Setze die Reihe fort:<br><b>6, 12, 21, 33, ___</b>",
+ answers:["48"], expl:"Die Abstände wachsen um 3: +6, +9, +12, dann +15. 33 + 15 = 48.",
+ hint:"Schau dir die Abstände an."},
+{cat:"seq", d:3, type:"input", q:"Setze die Reihe fort:<br><b>1, 3, 7, 15, 31, ___</b>",
+ answers:["63"], expl:"Jede Zahl wird verdoppelt und 1 addiert: 31 × 2 + 1 = 63.",
+ hint:"Probiere: ×2 und dann +1."},
+{cat:"seq", d:4, type:"input", q:"Setze die Reihe fort:<br><b>4, 9, 25, 49, 121, ___</b>",
+ answers:["169"], expl:"Das sind die Quadrate der Primzahlen: 2², 3², 5², 7², 11² — die nächste ist 13² = 169.",
+ hint:"Zieh die Wurzel und schau, welche Zahlen dabei herauskommen."},
+{cat:"seq", d:4, type:"input", q:"Setze die Reihe fort:<br><b>2, 4, 12, 48, 240, ___</b>",
+ answers:["1440"], expl:"Die Multiplikatoren wachsen: ×2, ×3, ×4, ×5 — als Nächstes ×6. 240 × 6 = 1440.",
+ hint:"Wie kommst du von einer Zahl zur nächsten?"},
+{cat:"seq", d:2, type:"input", q:"Setze die Reihe fort:<br><b>3, 4, 6, 9, 13, 18, ___</b>",
+ answers:["24"], expl:"Die Abstände wachsen um 1: +1, +2, +3, +4, +5, dann +6. 18 + 6 = 24."},
+
+{cat:"word", d:3, type:"input", q:"Sortiere die Buchstaben von <b>REGEN</b> neu um:<br>Es entsteht ein Wort dafür, wie man etwas mit Freude tut.",
+ answers:["gerne"], expl:"R-E-G-E-N umsortiert ergibt GERNE (dieselben Buchstaben: R, E, G, E, N)."},
+{cat:"word", d:4, type:"input", q:"Welcher Buchstabe liegt <b>genau in der Mitte</b> zwischen K und Q?",
+ answers:["n"], expl:"K ist der 11., Q der 17. Buchstabe. Die Mitte: (11 + 17) ÷ 2 = 14 → der 14. Buchstabe ist N.",
+ hint:"Nummeriere das Alphabet durch."},
+{cat:"word", d:2, type:"mc", q:"Welcher Buchstabe kommt in deutschen Texten <b>am häufigsten</b> vor?",
+ options:["E","N","S","R"], correct:0,
+ expl:"Das E ist mit Abstand der häufigste Buchstabe im Deutschen — deshalb war es auch das erste Ziel aller alten Chiffrier-Experten."},
+{cat:"word", d:2, type:"input", q:"Wie oft kommt der Buchstabe <b>E</b> im Wort <b>ELEKTRIZITÄT</b> vor?",
+ answers:["2","zwei"], expl:"E-L-E-K-T-R-I-Z-I-T-Ä-T: das E steht an 1. und 3. Stelle — nur 2 Mal. Das Öhr liest die Doppel-E am Anfang gern als drei."},
+
+{cat:"pic", d:1, type:"mc",
+ svg: function(){ return barRowSVG([1,2,3,4,"?"]); },
+ q:"Welcher Balken vervollständigt die Reihe?",
+ options:[barRowSVG([5]), barRowSVG([2]), barRowSVG([4]), barRowSVG([6])], correct:0,
+ expl:"Jeder Balken ist um eine Einheit höher: 1, 2, 3, 4 — der nächste hat Höhe 5."},
+{cat:"pic", d:2, type:"input",
+ svg: function(){ return numGridSVG([["2","4","6"],["8","10","12"],["14","16","?"]]); },
+ q:"Welche Zahl gehört in das leere Feld?",
+ answers:["18"], expl:"Im Raster stehen lauter gerade Zahlen, von links nach rechts und Zeile für Zeile immer um 2 größer. Nach 16 kommt 18.",
+ hint:"Lies das Raster einfach der Reihe nach: 2, 4, 6, 8 …"},
+{cat:"pic", d:3, type:"mc",
+ svg: function(){ return clockSVG(1,0) + " " + clockSVG(2,30) + " " + clockSVG(4,0) + " " + clockSVG(5,30) + ' <span style="font-size:1.5rem; font-weight:bold; color:var(--gold);">?</span>'; },
+ q:"Welche Uhr kommt als Nächstes in die Reihe?",
+ options:[clockSVG(7,0), clockSVG(6,30), clockSVG(7,30), clockSVG(8,0)], correct:0,
+ expl:"Zwischen den Uhren liegt immer 1½ Stunden: 1:00 → 2:30 → 4:00 → 5:30 → 7:00."},
+{cat:"pic", d:2, type:"input",
+ svg: function(){ return squareSymSVG(); },
+ q:"Wie viele <b>Symmetrieachsen</b> hat diese Figur (Quadrat mit 4 markierten Eckpunkten)?",
+ answers:["4","vier"], expl:"Ein Quadrat hat 4 Symmetrieachsen: mittig senkrecht, mittig waagerecht und die beiden Diagonalen.",
+ hint:"Falten: Wie oft kannst du die Figur so falten, dass beide Hälften deckungsgleich sind?"},
+
+{cat:"math", d:3, type:"input",
+ q:"Rechne im Kopf:<br><b>1000 + 40 + 1000 + 30 + 1000 + 20 + 1000 + 10 = ?</b>",
+ answers:["4100"], expl:"Das Gehirn springt gern auf 5000 — richtig ist 4100: 4×1000 = 4000, plus 40+30+20+10 = 100.",
+ hint:"Addiere die Tausender und die Zehner getrennt."},
+{cat:"math", d:2, type:"input",
+ q:"Auf einem Würfel ergibt jede Seite mit ihrer gegenüberliegenden Seite zusammen <b>7 Augen</b>.<br>Oben liegt die <b>3</b>. Wie viele Augen liegen unten?",
+ answers:["4","vier"], expl:"3 + 4 = 7 — die Gegenseite einer 3 ist immer die 4."},
+{cat:"math", d:5, type:"mc",
+ q:"Gameshow: Hinter 1 von 3 Türen steht ein Auto, hinter den anderen zwei Ziegen. Du wählst Tür 1. Der Moderator öffnet Tür 3 — eine Ziege — und fragt: „Bleibst du bei Tür 1 oder wechselst du zu Tür 2?“<br><b>Was ist die beste Strategie?</b>",
+ options:["Wechseln — die Gewinnchance steigt auf 2/3","Bleiben — die Gewinnchance liegt bei 2/3","Egal, beide Türen haben 50 %","Wechseln macht die Chance nur schlechter"], correct:0,
+ expl:"Das Ziegenproblem: Anfangs liegt hinter deiner Tür mit 1/3 das Auto. Die Info des Moderators ändert an dieser 1/3 nichts — die restlichen 2/3 liegen jetzt komplett auf der anderen verbliebenen Tür. Wechseln verdoppelt die Gewinnchance."},
+{cat:"math", d:4, type:"input",
+ q:"Ein Gitter besteht aus <b>3 × 3 kleinen Quadraten</b> (wie ein Tic-Tac-Toe-Feld mit 9 Zellen).<br>Wie viele Quadrate <b>aller Größen</b> stecken darin?",
+ answers:["14","vierzehn"], expl:"9 kleine (1×1) + 4 mittlere (2×2) + 1 großes (3×3) = 14 Quadrate.",
+ hint:"Zähle zuerst die 1×1-, dann die 2×2- und dann die 3×3-Quadrate."},
+{cat:"math", d:2, type:"mc",
+ q:"Ein Hahn legt ein Ei auf die Spitze eines Dachs. Wohin rollt das Ei?",
+ options:["Gar nicht — Hähne legen keine Eier","Nach links","Nach rechts","Nach vorn"], correct:0,
+ expl:"Der Hahn ist die Ablenkung: Hähne sind Hähne und legen keine Eier."},
+{cat:"math", d:4, type:"input",
+ q:"Auf einer Party gibt es insgesamt <b>45 Handschläge</b>, und jeder begrüßt jeden genau einmal.<br>Wie viele Personen sind da?",
+ answers:["10","zehn"], expl:"Bei n Personen gibt es n·(n−1)/2 Handschläge. n·(n−1)/2 = 45 → n·(n−1) = 90 → n = 10.",
+ hint:"Probiere: 9 Personen wären 36, und dann?"},
+{cat:"math", d:4, type:"mc",
+ q:"Du hast <b>8 gleich aussehenden Kugeln</b>, eine ist etwas schwerer. Du hast eine Balkenwaage und darfst <b>2-mal wiegen</b>. Wie findest du die schwere Kugel sicher?",
+ options:["3 gegen 3 wiegen — bei Gleichgewicht die restlichen 2 gegeneinander, sonst 2 der schweren Dreiergruppe","Immer 1 gegen 1 wiegen, bis man sie hat","4 gegen 4 wiegen und raten","Das geht mit 2 Wiegungen nicht"], correct:0,
+ expl:"Erst 3 gegen 3: Bleibt die Waage ruhig, ist die schwere unter den übrigen 2 (zweite Wiegung entscheidet). Kippt die Waage, wiegt man 2 der schwereren Dreiergruppe gegeneinander — die schwerere Kugel oder, bei Gleichgewicht, die dritte."},
+{cat:"math", d:4, type:"mc",
+ q:"Zwei Münzen zusammen ergeben <b>30 Cent</b>. Eine davon ist <b>keine 20-Cent-Münze</b>.<br>Welche zwei Münzen sind es?",
+ options:["20 Cent und 10 Cent","10 Cent und 10 Cent und 10 Cent","25 Cent und 5 Cent","Das ist unmöglich"], correct:0,
+ expl:"Die Ablenkung sitzt im Wort „eine“: Es heißt nur, dass DIESE eine Münze kein 20-Cent-Stück ist — das ist die 10-Cent-Münze. Die andere ist der 20er."},
+{cat:"time", d:4, type:"input",
+ q:"Eine Kirchturmuhr schlägt jede volle Stunde so viele Schläge, wie die Stunde zählt (1, 2, 3, …).<br>Wie viele Schläge sind das insgesamt in <b>12 Stunden</b>?",
+ answers:["78","achtundsiebzig"], expl:"1+2+3+…+12 = (12·13)/2 = 78 Schläge.",
+ hint:"Der Gauß-Trick: erste plus letzte Zahl × Anzahl ÷ 2."},
+{cat:"time", d:5, type:"input",
+ q:"Kerze A brennt in <b>4 Stunden</b> komplett ab, Kerze B in <b>2 Stunden</b>. Beide sind gleich lang und werden <b>gleichzeitig</b> angezündet.<br>Nach wie viel Zeit ist Kerze A <b>doppelt so lang</b> wie Kerze B?",
+ answers:["1:20","1h20","80","80 minuten","1,33","4/3"], expl:"Nach t Stunden: A ist 1 − t/4, B ist 1 − t/2. Bedingung 1 − t/4 = 2·(1 − t/2) → t = 4/3 Stunden = 1 Stunde 20 Minuten.",
+ hint:"Stell die Restlängen als Formeln auf: (1 − t/4) und (1 − t/2)."},
+{cat:"time", d:5, type:"mc",
+ q:"Um <b>12:00</b> decken sich Minuten- und Stundenzeiger. <b>Wann überholen sie sich zum ersten Mal wieder?</b>",
+ options:["Kurz nach 1:05","Genau um 1:00","Um 1:15","Um 1:30"], correct:0,
+ expl:"Der Minutenzeiger gewinnt pro Stunde eine volle Runde; der Abstand schließt sich in 12/11 Stunden ≈ 1:05:27. Deshalb klappt der „Überhol“-Trick auch beim Ziegenproblem der Uhr: 11 Überholvorgänge in 12 Stunden.",
+ hint:"Der Minutenzeiger muss den Stundenzeiger aufholen — der steht nämlich nicht still."},
+{cat:"time", d:3, type:"input",
+ q:"Welcher Wochentag ist <b>8 Tage vor Mittwoch</b>?",
+ answers:["dienstag"], expl:"8 Tage = eine Woche plus 1 Tag. Also derselbe Wochentag wie 1 Tag vor Mittwoch: Dienstag.",
+ hint:"8 mod 7 = 1."},
+{cat:"code", d:3, type:"input",
+ q:"Welchen Dezimalwert hat die Binärzahl <b>1010</b>?",
+ answers:["10","zehn"], expl:"Von rechts: 0·1 + 1·2 + 0·4 + 1·8 = 10."},
+{cat:"code", d:3, type:"input",
+ q:"Alte Telefone belegen die Tasten mehrfach: 2 = ABC, 3 = DEF, 4 = GHI, 5 = JKL, 6 = MNO, 7 = PQRS, 8 = TUV, 9 = WXYZ.<br>Auf welcher Taste liegt der Buchstabe <b>S</b>?",
+ answers:["7","sieben"], expl:"Die Taste 7 trägt P-Q-R-S — der Buchstabe S liegt auf der 7."},
+{cat:"code", d:4, type:"mc",
+ svg: function(){ return morsePuzzleSVG([["N","-."],["E","."],["F","..-."],["O","---"]], ["---","..-.",".","-."]); },
+ q:"Erneut eine Morse-Botschaft mit Legende. Welches Wort steckt dahinter?",
+ options:["OFEN","ODEN","OFFEN","ONDE"], correct:0,
+ expl:"Die vier Gruppen sind O (— — —), F (. . — .), E (.), N (— .) → OFEN."},
+{cat:"code", d:4, type:"input",
+ q:"Neue Verschlüsselung: Jeder Buchstabe wurde <b>um 2 im Alphabet verschoben</b> (a→c, b→d, …).<br>Was bedeutet: <b>JWPF</b>?",
+ answers:["hund"], expl:"Jeden Buchstaben um 2 zurück: J→H, W→U, P→N, F→D → HUND."},
+{cat:"code", d:4, type:"input",
+ q:"Welches Wort verbirgt sich hinter den Zahlen?<br><b>19 – 15 – 14 – 14 – 5</b><br><small>(A = 1, B = 2, C = 3, …)</small>",
+ answers:["sonne"], expl:"19 = S, 15 = O, 14 = N, 14 = N, 5 = E → SONNE."},
+{cat:"ridd", d:2, type:"input",
+ q:"Wie viele <b>Kanten</b> hat ein Würfel?",
+ answers:["12","zwölf"], expl:"Ein Würfel hat 8 Ecken, 6 Flächen und 12 Kanten."},
+
+/* ---------- Erweiterungspaket 3 ---------- */
+{cat:"seq", d:4, type:"input", q:"Setze die Reihe fort:<br><b>1, 2, 5, 14, 41, ___</b>",
+ answers:["122"], expl:"Jede Zahl wird mit 3 multipliziert und 1 abgezogen: 41 × 3 − 1 = 122.",
+ hint:"Probiere: ×3 und dann −1."},
+{cat:"seq", d:4, type:"input", q:"Setze die Reihe fort:<br><b>7, 10, 16, 28, 52, ___</b>",
+ answers:["100"], expl:"Jede Zahl wird verdoppelt und 4 abgezogen: 52 × 2 − 4 = 100.",
+ hint:"Probiere: ×2 und dann −4."},
+{cat:"seq", d:4, type:"input", q:"Setze die Reihe fort:<br><b>4, 5, 10, 11, 22, ___</b>",
+ answers:["23"], expl:"Zwei Wechselregeln: +1, dann ×2, dann +1, dann ×2 — als Nächstes +1. 22 + 1 = 23.",
+ hint:"Es abwechseln sich zwei Operationen."},
+{cat:"seq", d:2, type:"input", q:"Setze die Reihe fort:<br><b>1, 8, 27, 64, ___</b>",
+ answers:["125"], expl:"Das sind die Kubikzahlen: 1³, 2³, 3³, 4³ — die nächste ist 5³ = 125.",
+ hint:"Denk an Würfel: Kante hoch 3."},
+
+{cat:"word", d:4, type:"input", q:"Setze die Buchstabenreihe fort:<br><b>B, C, E, H, L, ___</b>",
+ answers:["q"], expl:"Die Sprünge wachsen: +1, +2, +3, +4 — als Nächstes +5. L + 5 = Q.",
+ hint:"Zähle die Sprünge im Alphabet."},
+{cat:"word", d:1, type:"mc", q:"Welches dieser Wörter liest sich vorwärts wie rückwärts gleich?",
+ options:["OTTO","WAGEN","SIEBEN","HAUS"], correct:0,
+ expl:"OTTO ist ein Namens-Palindrom: O-T-T-O — von beiden Seiten gleich."},
+{cat:"word", d:2, type:"input", q:"Welche Zahl versteckt sich in diesem Wort?<br><b>ACPTEL</b>".replace("ACPTEL","ACHTEL"),
+ answers:["acht"], expl:"A-C-H-T-E-L: vorne steckt ACHT — ACHTEL heißt ein Achtstel."},
+
+{cat:"pic", d:3, type:"input",
+ svg: function(){ return sqDotsSVG(1) + " " + sqDotsSVG(2) + " " + sqDotsSVG(3) + " " + sqDotsSVG(4) + ' <span style="font-size:1.4rem; font-weight:bold; color:var(--gold);">?</span>'; },
+ q:"Die Punkte bilden Quadrate: 1, 4, 9, 16 Punkte.<br>Wie viele Punkte hat das nächste Quadrat?",
+ answers:["25"], expl:"Quadratzahlen als Punktmuster: 1², 2², 3², 4² — das nächste Quadrat ist 5² = 25 Punkte.",
+ hint:"Es folgen die Quadratzahlen."},
+{cat:"pic", d:1, type:"mc",
+ svg: function(){ return dominoSVG(1,1) + " " + dominoSVG(2,2) + " " + dominoSVG(3,3) + ' <span style="font-size:1.5rem; font-weight:bold; color:var(--gold);">?</span>'; },
+ q:"Welcher Domino passt als Nächstes in die Reihe (Pasch-Reihe)?",
+ options:[dominoSVG(4,4), dominoSVG(5,5), dominoSVG(4,3), dominoSVG(6,6)], correct:0,
+ expl:"Beide Hälften zeigen immer dasselbe und zählen hoch: 1, 2, 3 — als Nächstes der 4er-Pasch."},
+{cat:"pic", d:4, type:"input",
+ svg: function(){ return colorRowSVG(["#3498db","#2ecc71","#3498db","#3498db","#2ecc71","#3498db","#3498db","#3498db","#2ecc71","?"]); },
+ q:"Welche Farbe kommt als Nächstes in die Reihe?<br><small>(Blau = blaues Kästchen, Grün = grünes Kästchen)</small>",
+ answers:["blau"], expl:"Die grünen Kästchen stehen immer weiter auseinander: nach 1 Blau, nach 2 Blauen, nach 3 Blauen. Als Nächstes folgen also 4 Blaue — ein Blau.",
+ hint:"Schau auf die Abstände zwischen den grünen Kästchen: 3, 4, 5 …"},
+
+{cat:"math", d:3, type:"input",
+ q:"Du hast 100 € und gibst <b>10 % davon</b> aus. Vom Rest gibst du <b>nochmal 10 %</b> aus.<br>Wie viel Euro hast du noch übrig?",
+ answers:["81","81 €"], expl:"Nach der ersten Ausgabe bleiben 90 €. 10 % davon sind 9 € — es bleiben 81 €. (Nicht 80, denn die zweite Ausgabe bezieht sich auf den kleineren Rest.)",
+ hint:"Rechne Schritt für Schritt, nicht beides auf einmal."},
+{cat:"math", d:2, type:"input",
+ q:"Wie viel <b>Prozent</b> von 50 sind 12,5?",
+ answers:["25","25 %"], expl:"12,5 ÷ 50 = 0,25 = 25 %."},
+{cat:"math", d:3, type:"input",
+ q:"Was ergibt die Summe <b>1 + 2 + 3 + … + 100</b>?",
+ answers:["5050"], expl:"Der Gauß-Trick: (100 · 101) ÷ 2 = 5050. Jedes Paar (1+100, 2+99, …) ergibt 101, und es gibt 50 Paare.",
+ hint:"Paare bilde: 1+100, 2+99, 3+98 …"},
+{cat:"math", d:4, type:"input",
+ q:"Zug A startet in Berlin mit <b>60 km/h</b> Richtung Hamburg, Zug B gleichzeitig in Hamburg mit <b>80 km/h</b> Richtung Berlin. Die Strecke ist <b>280 km</b>.<br>Nach wie vielen Stunden treffen sie sich?",
+ answers:["2","zwei","2 stunden"], expl:"Die Züge nähern sich mit 60 + 80 = 140 km/h. 280 ÷ 140 = 2 Stunden.",
+ hint:"Addiere die Geschwindigkeiten."},
+{cat:"math", d:4, type:"mc",
+ q:"Du wirfst <b>zwei Würfel</b>. Wie groß ist die Wahrscheinlichkeit für einen <b>Doppel-Pasch</b> (z. B. 4 und 4)?",
+ options:["1/6","1/12","1/36","1/3"], correct:0,
+ expl:"36 gleichwahrscheinliche Kombinationen, davon 6 Päsche: 6/36 = 1/6."},
+
+{cat:"time", d:2, type:"mc",
+ q:"Welcher Tag folgt <b>direkt</b> auf den 29. Februar eines Schaltjahres?",
+ options:["1. März","29. Februar (nochmal)","28. Februar","1. April"], correct:0,
+ expl:"Der 29. Februar ist der letzte Tag des Schaltmonats — danach kommt der 1. März."},
+{cat:"time", d:5, type:"input",
+ q:"Ein Flug startet um <b>23:30 Uhr</b> deutscher Zeit. Die Flugzeit beträgt <b>11 Stunden</b>. Am Zielort ist die Zeitzone <b>6 Stunden voraus</b>.<br>Wie viel Uhr ist es bei der Landung <b>lokal</b>?",
+ answers:["16:30","1630","16.30","16:30 uhr"], expl:"23:30 + 11 Stunden Flug = 10:30 deutscher Zeit. Plus 6 Stunden Zeitverschiebung = 16:30 Uhr lokal.",
+ hint:"Erst die Flugzeit addieren, dann die Zeitzone."},
+
+{cat:"code", d:4, type:"input",
+ q:"Welchen Dezimalwert hat die Binärzahl <b>10011</b>?",
+ answers:["19","neunzehn"], expl:"Von rechts: 1·1 + 1·2 + 0·4 + 0·8 + 1·16 = 19.",
+ hint:"Die Stellenwerte sind 1, 2, 4, 8 und 16."},
+{cat:"code", d:4, type:"input",
+ q:"Der verschlüsselte Freund ist wieder unterwegs — diesmal wurde jeder Buchstabe <b>um 3 verschoben</b> (a→d, b→e, …).<br>Was bedeutet: <b>FKDQFH</b>?",
+ answers:["chance"], expl:"Jeden Buchstaben um 3 zurück: F→C, K→H, D→A, Q→N, C→Z, H→E → CHANCE."},
+{cat:"code", d:3, type:"input",
+ q:"Welches Wort verbirgt sich hinter den Zahlen?<br><b>12 – 1 – 14 – 4</b><br><small>(A = 1, B = 2, C = 3, …)</small>",
+ answers:["land"], expl:"12 = L, 1 = A, 14 = N, 4 = D → LAND."},
+{cat:"code", d:3, type:"input",
+ q:"Alte Telefon-Tasten: 2 = ABC, 3 = DEF, 4 = GHI, 5 = JKL, 7 = PQRS.<br>Welches bekannte englische Wort steckt hinter <b>4357</b>?",
+ answers:["help"], expl:"4 = H, 3 = E, 5 = L, 7 = P → HELP."},
+{cat:"code", d:3, type:"input",
+ q:"Schreib <b>2024</b> in römischen Zahlen.<br><small>(Groß- oder Kleinschreibung egal)</small>",
+ answers:["mmxxiv"], expl:"2000 = MM, 20 = XX, 4 = IV → MMXXIV.",
+ hint:"2000, dann 20, dann 4 — jedes Stück einzeln."},
+
+{cat:"ridd", d:3, type:"mc",
+ q:"Ein Vater und sein Sohn haben einen Unfall. Der Vater stirbt, der Junge kommt in den OP-Saal. Der Chirurg sagt: „Ich kann nicht operieren — das ist mein Sohn!“<br>Wie ist das möglich?",
+ options:["Der Chirurg ist seine Mutter","Der Arzt lügt","Der Junge ist adoptiert","Das ist unmöglich"], correct:0,
+ expl:"Der Chirurg ist die Mutter — das Gehirn verknüpft „Chirurg“ automatisch mit „Mann“. Genau solche Denkfallen liebt die Show."},
+{cat:"ridd", d:3, type:"input",
+ q:"Zähl-Trick-Frage: Wie viele Buchstaben hat <b>„DAS ALPHABET“</b>?<br><small>(Gemeint ist wörtlich die Zeichenfolge — Leerzeichen zählen nicht)</small>",
+ answers:["11","elf"], expl:"D-A-S-A-L-P-H-A-B-E-T: genau 11 Buchstaben. Nicht 26 — das ist die Ablenkung."},
+{cat:"ridd", d:4, type:"mc",
+ q:"5 Maschinen fertigen <b>5 Teile in 5 Minuten</b>.<br>Wie lange brauchen <b>100 Maschinen</b> für 100 Teile?",
+ options:["5 Minuten","100 Minuten","20 Minuten","1 Minute"], correct:0,
+ expl:"Jede Maschine braucht 5 Minuten pro Teil. 100 Maschinen arbeiten gleichzeitig — also wieder 5 Minuten für 100 Teile."}
+
+
+];
+
+/* ============================================================
+   HILFSFUNKTIONEN
+   ============================================================ */
+function norm(s){
+  return (s || "").toLowerCase()
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+    .replace(/[^a-z0-9]/g, "");
+}
+function checkInput(p, val){
+  return (p.answers || []).some(function(a){ return norm(a) === norm(val); });
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function randomPuzzle(filter){
+  const pool = PUZZLES.filter(filter);
+  if(!pool.length) return null;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function stripTags(s){ return (s || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(); }
+function svgOrText(p){ return p.svg ? p.svg() : ""; }
+function $(id){ return document.getElementById(id); }
+
+/* ============================================================
+   STATISTIK (localStorage, komplett lokal)
+   ============================================================ */
+const STAT_KEY = "pqt_stats_v1";
+let stats = loadStats();
+function defaultStats(){
+  return {answered:0, correct:0, byCat:{}, byDiff:{}, streak:0, bestStreak:0, bestRun:null, runs:0};
+}
+function loadStats(){
+  try{
+    return Object.assign(defaultStats(), JSON.parse(localStorage.getItem(STAT_KEY) || "{}"));
+  }catch(e){ return defaultStats(); }
+}
+function saveStats(){ try{ localStorage.setItem(STAT_KEY, JSON.stringify(stats)); }catch(e){} }
+function recordAnswer(p, ok){
+  stats.answered++;
+  if(ok) stats.correct++;
+  if(!stats.byCat[p.cat]) stats.byCat[p.cat] = {a:0, c:0};
+  stats.byCat[p.cat].a++;
+  if(ok) stats.byCat[p.cat].c++;
+  if(!stats.byDiff[p.d]) stats.byDiff[p.d] = {a:0, c:0};
+  stats.byDiff[p.d].a++;
+  if(ok) stats.byDiff[p.d].c++;
+  if(ok){ stats.streak++; stats.bestStreak = Math.max(stats.bestStreak, stats.streak); }
+  else stats.streak = 0;
+  saveStats();
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function show(view){
+  ["train","quiz","stats"].forEach(function(v){
+    $("view-" + v).classList.toggle("hidden", v !== view);
+    $("nav-" + v).classList.toggle("active", v === view);
+  });
+  if(view === "train") trainNext();
+  if(view === "stats") renderStats();
+  if(view === "quiz" && !quizActive && quizDone) showQuizResult();
+}
+
+/* ============================================================
+   TRAINING
+   ============================================================ */
+let tCat = "all", tDiff = "all", tPuzzle = null, tSolved = false, tRevealed = false;
+
+function buildFilters(){
+  const cf = $("catFilters");
+  cf.innerHTML = "";
+  const all = document.createElement("button");
+  all.className = "chip active";
+  all.textContent = "Alle Kategorien";
+  all.onclick = function(){ tCat = "all"; markActive(cf, all); trainNext(); };
+  cf.appendChild(all);
+  Object.keys(CATS).forEach(function(key){
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = CATS[key].icon + " " + CATS[key].name;
+    b.onclick = function(){ tCat = key; markActive(cf, b); trainNext(); };
+    cf.appendChild(b);
+  });
+  const df = $("diffFilters");
+  df.innerHTML = "";
+  const dall = document.createElement("button");
+  dall.className = "chip active";
+  dall.textContent = "Alle Schwierigkeiten";
+  dall.onclick = function(){ tDiff = "all"; markActive(df, dall); trainNext(); };
+  df.appendChild(dall);
+  for(let d = 1; d <= 5; d++){
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = "Stufe " + d;
+    b.onclick = function(){ tDiff = d; markActive(df, b); trainNext(); };
+    df.appendChild(b);
+  }
+}
+function markActive(container, el){
+  const chips = container.querySelectorAll(".chip");
+  for(let i = 0; i < chips.length; i++) chips[i].classList.remove("active");
+  el.classList.add("active");
+}
+function dotsHTML(d){
+  let s = "";
+  for(let i = 1; i <= 5; i++){
+    s += i <= d ? "&#9679;" : "<span style='color:#3b2f78;'>&#9679;</span>";
+  }
+  return s;
+}
+function trainNext(){
+  tSolved = false; tRevealed = false;
+  const fb = $("t-feedback");
+  fb.className = "feedback"; fb.innerHTML = "";
+  $("t-next").disabled = true;
+  $("t-solution").style.display = "";
+  $("t-hintbtn").classList.add("hidden");
+  $("t-hintbtn").disabled = false;
+  tPuzzle = randomPuzzle(function(p){
+    return (tCat === "all" || p.cat === tCat) && (tDiff === "all" || p.d === tDiff);
+  });
+  if(!tPuzzle){
+    $("t-question").textContent = "Für diese Filterkombination gibt es keine Fragen.";
+    $("t-answer").innerHTML = ""; return;
+  }
+  const c = CATS[tPuzzle.cat];
+  $("t-cat").textContent = c.icon + " " + c.name + " · Stufe " + tPuzzle.d;
+  $("t-dots").innerHTML = dotsHTML(tPuzzle.d);
+  $("t-pct").textContent = PCT_BY_DIFF[tPuzzle.d] + " % der Kandidaten schaffen das";
+  $("t-question").innerHTML = svgOrText(tPuzzle) + "<div>" + tPuzzle.q + "</div>";
+  renderAnswerUI("t-answer", tPuzzle, onTrainAnswer);
+  updateStreak();
+}
+function updateStreak(){
+  $("t-streak").innerHTML = "Serie: <b>" + stats.streak + "</b> &nbsp;·&nbsp; Beste Serie: <b>" + stats.bestStreak + "</b>";
+}
+function renderAnswerUI(containerId, p, cb){
+  const box = $(containerId);
+  box.innerHTML = "";
+  if(p.type === "mc"){
+    const wrap = document.createElement("div");
+    wrap.className = "options";
+    const order = shuffle(p.options.map(function(_, i){ return i; }));
+    order.forEach(function(optIdx, pos){
+      const btn = document.createElement("button");
+      btn.className = "opt";
+      btn.innerHTML = '<span class="letter">' + "ABCD".charAt(pos) + '</span><span>' + p.options[optIdx] + '</span>';
+      btn.onclick = function(){ cb(p, p.options[optIdx], btn, wrap); };
+      wrap.appendChild(btn);
+    });
+    box.appendChild(wrap);
+  } else {
+    const row = document.createElement("div");
+    row.className = "inputrow";
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.placeholder = "Lösung eintippen …";
+    inp.autocomplete = "off";
+    const btn = document.createElement("button");
+    btn.className = "btn";
+    btn.textContent = "Antwort prüfen";
+    const submit = function(){ if(inp.value.trim()) cb(p, inp.value, btn, null, inp); };
+    btn.onclick = submit;
+    inp.onkeydown = function(e){ if(e.key === "Enter") submit(); };
+    row.appendChild(inp); row.appendChild(btn);
+    box.appendChild(row);
+    setTimeout(function(){ inp.focus(); }, 50);
+  }
+}
+function markCorrectOptions(wrap, answer){
+  if(!wrap) return;
+  const btns = wrap.querySelectorAll(".opt");
+  for(let i = 0; i < btns.length; i++){
+    if(btns[i].textContent.indexOf(answer) !== -1) btns[i].classList.add("correct");
+  }
+}
+function onTrainAnswer(p, value, btn, wrap, inp){
+  if(tSolved || tRevealed) return;
+  tSolved = true;
+  const ok = p.type === "mc" ? value === p.options[p.correct] : checkInput(p, value);
+  recordAnswer(p, ok);
+  if(wrap){
+    const btns = wrap.querySelectorAll(".opt");
+    for(let i = 0; i < btns.length; i++) btns[i].disabled = true;
+    if(ok) btn.classList.add("correct");
+    else {
+      btn.classList.add("wrong");
+      markCorrectOptions(wrap, stripTags(p.options[p.correct]));
+    }
+  }
+  if(inp){ inp.disabled = true; btn.disabled = true; }
+  const shownAnswer = p.type === "mc" ? stripTags(p.options[p.correct]) : p.answers[0];
+  const fb = $("t-feedback");
+  fb.className = "feedback " + (ok ? "ok" : "bad");
+  fb.innerHTML = '<div class="verdict">' + (ok
+      ? "\u2714 Richtig!"
+      : "\u2718 Leider falsch. Richtige Lösung: " + shownAnswer) + '</div><div>' + p.expl + '</div>';
+  $("t-next").disabled = false;
+  updateStreak();
+}
+function trainReveal(){
+  if(!tPuzzle || tSolved || tRevealed) return;
+  tRevealed = true;
+  stats.streak = 0; saveStats();
+  const shownAnswer = tPuzzle.type === "mc" ? stripTags(tPuzzle.options[tPuzzle.correct]) : tPuzzle.answers[0];
+  const fb = $("t-feedback");
+  fb.className = "feedback ok";
+  fb.innerHTML = '<div class="verdict">Lösung: ' + shownAnswer + '</div><div>' + tPuzzle.expl + '</div>';
+  const els = $("t-answer").querySelectorAll("button, input");
+  for(let i = 0; i < els.length; i++) els[i].disabled = true;
+  markCorrectOptions($("t-answer").querySelector(".options"), shownAnswer);
+  $("t-next").disabled = false;
+  $("t-solution").style.display = "none";
+  updateStreak();
+}
+function trainHint(){
+  if(!tPuzzle || !tPuzzle.hint) return;
+  const fb = $("t-feedback");
+  fb.className = "feedback ok";
+  fb.innerHTML = '<div class="verdict">\uD83D\uDCA1 Tipp</div><div>' + tPuzzle.hint + '</div>';
+  $("t-hintbtn").disabled = true;
+}
+
+/* ============================================================
+   SIMULATION (100 % → 1 %)
+   ============================================================ */
+const QUIZ_PCTS = [100, 85, 70, 55, 40, 28, 18, 11, 7, 4, 2, 1];
+const QUIZ_DIFFS = [1, 1, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5];
+let quizActive = false, quizDone = false;
+let qPuzzle = null, qIdx = 0, qTimer = null, qTimeLeft = 0, qLocked = false, qAllCorrect = false;
+
+function quizStart(){
+  quizActive = true; quizDone = false; qIdx = 0; qAllCorrect = false;
+  $("q-start").classList.add("hidden");
+  $("q-result").classList.add("hidden");
+  $("q-run").classList.remove("hidden");
+  renderQuizQuestion();
+}
+function renderQuizQuestion(){
+  qLocked = false;
+  const fb = $("q-feedback");
+  fb.className = "feedback"; fb.innerHTML = "";
+  const target = QUIZ_DIFFS[qIdx];
+  qPuzzle = randomPuzzle(function(p){ return p.d === target; }) || randomPuzzle(function(){ return true; });
+  const c = CATS[qPuzzle.cat];
+  $("q-cat").textContent = c.icon + " " + c.name + " · Stufe " + qPuzzle.d;
+  $("q-dots").innerHTML = dotsHTML(qPuzzle.d);
+  $("q-pct").innerHTML = "Noch <span style='color:var(--text);'>" + QUIZ_PCTS[qIdx] + " %</span> im Spiel";
+  $("q-count").textContent = "Frage " + (qIdx + 1) + " von " + QUIZ_PCTS.length;
+  const prog = $("q-prog");
+  prog.innerHTML = "";
+  QUIZ_PCTS.forEach(function(_, i){
+    const s = document.createElement("span");
+    if(i < qIdx) s.className = "past";
+    else if(i === qIdx) s.className = "cur";
+    prog.appendChild(s);
+  });
+  $("q-question").innerHTML = svgOrText(qPuzzle) + "<div>" + qPuzzle.q + "</div>";
+  renderAnswerUI("q-answer", qPuzzle, onQuizAnswer);
+  startTimer(TIME_BY_DIFF[qPuzzle.d]);
+}
+function startTimer(sec){
+  qTimeLeft = sec;
+  const bar = $("q-timerbar"), fill = bar.querySelector("div"), txt = $("q-timertext");
+  bar.classList.remove("low");
+  fill.style.transition = "none"; fill.style.width = "100%";
+  txt.textContent = "Zeit: " + sec + " Sekunden";
+  void fill.offsetWidth;
+  clearInterval(qTimer);
+  qTimer = setInterval(function(){
+    qTimeLeft--;
+    fill.style.transition = "width 1s linear";
+    fill.style.width = Math.max(0, qTimeLeft / sec * 100) + "%";
+    txt.textContent = "Zeit: " + Math.max(0, qTimeLeft) + " Sekunden";
+    if(qTimeLeft <= 10) bar.classList.add("low");
+    if(qTimeLeft <= 0){
+      clearInterval(qTimer);
+      if(!qLocked) onQuizAnswer(qPuzzle, "__timeout__", null, null);
+    }
+  }, 1000);
+}
+function onQuizAnswer(p, value, btn, wrap){
+  if(qLocked) return;
+  qLocked = true;
+  clearInterval(qTimer);
+  const timeout = value === "__timeout__";
+  const ok = !timeout && (p.type === "mc" ? value === p.options[p.correct] : checkInput(p, value));
+  if(wrap){
+    const btns = wrap.querySelectorAll(".opt");
+    for(let i = 0; i < btns.length; i++) btns[i].disabled = true;
+    if(ok) btn.classList.add("correct");
+    else {
+      if(btn) btn.classList.add("wrong");
+      markCorrectOptions(wrap, stripTags(p.options[p.correct]));
+    }
+  } else {
+    const els = $("q-answer").querySelectorAll("button, input");
+    for(let i = 0; i < els.length; i++) els[i].disabled = true;
+    markCorrectOptions($("q-answer").querySelector(".options"), stripTags(p.options[p.correct]));
+  }
+  const shownAnswer = p.type === "mc" ? stripTags(p.options[p.correct]) : p.answers[0];
+  const fb = $("q-feedback");
+  fb.className = "feedback " + (ok ? "ok" : "bad");
+  fb.innerHTML = '<div class="verdict">' + (ok
+      ? "\u2714 Richtig! " + QUIZ_PCTS[qIdx + 1] + " Kandidaten bleiben übrig."
+      : (timeout
+          ? "\u23F0 Zeit abgelaufen! Richtige Lösung: "
+          : "\u2718 Falsch. Richtige Lösung: ") + shownAnswer) + '</div><div>' + p.expl + '</div>';
+  recordAnswer(p, ok);
+  quizActive = false; quizDone = true;
+  stats.runs++;
+  const reached = ok ? 1 : QUIZ_PCTS[qIdx + 1];
+  if(stats.bestRun === null || reached < stats.bestRun) stats.bestRun = reached;
+  saveStats();
+  setTimeout(function(){
+    if(ok && qIdx < QUIZ_PCTS.length - 1){
+      qIdx++;
+      quizActive = true; quizDone = false;
+      renderQuizQuestion();
+    } else {
+      if(ok) qAllCorrect = true;
+      showQuizResult();
+    }
+  }, 1600);
+}
+function showQuizResult(){
+  $("q-run").classList.add("hidden");
+  $("q-start").classList.add("hidden");
+  const res = $("q-result");
+  const win = qAllCorrect;
+  res.className = "card result " + (win ? "win" : "lose");
+  res.innerHTML = '<h2>' + (win
+      ? "\uD83C\uDFC2 Du bist unter den 1 %!"
+      : "\uD83D\uDE1E Ausgeschieden") + '</h2>' +
+    '<div class="infobox">' + (win
+      ? "Alle 12 Fragen gelöst — genau wie der Sieger in der Show. Legende!"
+      : "Du hast " + qIdx + " von " + QUIZ_PCTS.length + " Fragen richtig. In der Show wären von 100 Kandidaten noch <b>" + QUIZ_PCTS[qIdx] + " %</b> übrig gewesen.") + '</div>' +
+    '<div class="statgrid">' +
+      '<div class="stat"><div class="num">' + (win ? "1 %" : QUIZ_PCTS[qIdx] + " %") + '</div><div class="lbl">erreichter Stand</div></div>' +
+      '<div class="stat"><div class="num">' + qIdx + '</div><div class="lbl">richtige Antworten</div></div>' +
+      '<div class="stat"><div class="num">' + (stats.bestRun !== null ? (stats.bestRun === 1 ? "1 %" : stats.bestRun + " %") : "—") + '</div><div class="lbl">deine Bestleistung</div></div>' +
+    '</div>' +
+    '<div class="actions" style="justify-content:center; margin-top:20px;">' +
+      '<button class="btn gold" onclick="quizStart()">Nochmal spielen</button>' +
+    '</div>';
+}
+
+/* ============================================================
+   STATISTIK-ANZEIGE
+   ============================================================ */
+function renderStats(){
+  const acc = stats.answered ? Math.round(stats.correct / stats.answered * 100) : 0;
+  $("s-top").innerHTML =
+    '<div class="stat"><div class="num">' + stats.answered + '</div><div class="lbl">Fragen beantwortet</div></div>' +
+    '<div class="stat"><div class="num">' + acc + ' %</div><div class="lbl">Richtigquote</div></div>' +
+    '<div class="stat"><div class="num">' + stats.bestStreak + '</div><div class="lbl">Beste Serie</div></div>' +
+    '<div class="stat"><div class="num">' + (stats.bestRun !== null ? (stats.bestRun === 1 ? "1 %" : stats.bestRun + " %") : "—") + '</div><div class="lbl">Beste Simulation</div></div>' +
+    '<div class="stat"><div class="num">' + PUZZLES.length + '</div><div class="lbl">Fragen im Pool</div></div>';
+  let cats = "";
+  Object.keys(CATS).forEach(function(key){
+    const s = stats.byCat[key] || {a:0, c:0};
+    const p = s.a ? Math.round(s.c / s.a * 100) : 0;
+    cats += '<div class="catrow"><div class="cname">' + CATS[key].icon + " " + CATS[key].name + '</div>' +
+      '<div class="cbar"><div class="bar"><div style="width:' + p + '%"></div></div></div>' +
+      '<div class="cnum">' + (s.a ? s.c + "/" + s.a : "—") + '</div></div>';
+  });
+  $("s-cats").innerHTML = cats;
+  let diffs = "";
+  for(let d = 1; d <= 5; d++){
+    const s = stats.byDiff[d] || {a:0, c:0};
+    const p = s.a ? Math.round(s.c / s.a * 100) : 0;
+    diffs += '<div class="catrow"><div class="cname">Stufe ' + d + '</div>' +
+      '<div class="cbar"><div class="bar"><div style="width:' + p + '%"></div></div></div>' +
+      '<div class="cnum">' + (s.a ? s.c + "/" + s.a : "—") + '</div></div>';
+  }
+  $("s-diffs").innerHTML = diffs;
+}
+function resetStats(){
+  if(confirm("Wirklich die komplette Statistik zurücksetzen?")){
+    stats = defaultStats();
+    saveStats();
+    renderStats();
+  }
+}
+
+/* ============================================================
+   START
+   ============================================================ */
+buildFilters();
+trainNext();
+</script>
+</body>
+</html>
